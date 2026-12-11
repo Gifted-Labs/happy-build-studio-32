@@ -22,11 +22,11 @@
   "compatibility_flags": ["nodejs_compat"],
 
   /**
-   * The Worker serves the live site at the apex, replacing the Pages project
-   * that used to. `custom_domain` makes wrangler create the DNS record and the
-   * route on deploy. www is not routed here: a zone redirect rule sends it to the
-   * apex before any Worker runs. A redirect in src/server.ts would miss the
-   * prerendered pages, which static assets serve without invoking the Worker.
+   * The Worker serves the live site at the apex and www, replacing the Pages
+   * project that used to. `custom_domain` makes wrangler create the DNS record
+   * and the route on deploy. Sending www to the apex belongs in a zone redirect
+   * rule, which runs before the Worker: a redirect in src/server.ts would miss
+   * the prerendered pages, which static assets serve without invoking it.
    *
    * The preview subdomain stays for reviewing changes. src/server.ts sends
    * `x-robots-tag: noindex` for every host that is not the apex or www, so it
@@ -35,6 +35,10 @@
   "routes": [
     {
       "pattern": "lifestorycharitablefoundation.com",
+      "custom_domain": true,
+    },
+    {
+      "pattern": "www.lifestorycharitablefoundation.com",
       "custom_domain": true,
     },
     {

@@ -15,16 +15,27 @@ const CLOUDFLARE_WORKERS_SHIM = fileURLToPath(
   new URL("./src/lib/server/cloudflare-workers-shim.ts", import.meta.url),
 );
 
+// Local D1 and R2 for the dev server, when asked for with DEV_BINDINGS=1.
+const CLOUDFLARE_WORKERS_DEV_BINDINGS = fileURLToPath(
+  new URL("./src/lib/server/cloudflare-workers-dev-bindings.ts", import.meta.url),
+);
+
 /**
  * nitro is build-only, so under `vite dev` nothing provides `cloudflare:workers`
- * and SSR fails at module load. Point it at the shim for the dev server only;
- * builds are handled per pass below.
+ * and SSR fails at module load. Point it at the shim for the dev server only, or
+ * at wrangler's local bindings with DEV_BINDINGS=1; builds are handled per pass
+ * below.
  */
 const cloudflareWorkersDevShim: Plugin = {
   name: "cloudflare-workers-dev-shim",
   apply: "serve",
   enforce: "pre",
-  resolveId: (id) => (id === "cloudflare:workers" ? CLOUDFLARE_WORKERS_SHIM : null),
+  resolveId: (id) =>
+    id === "cloudflare:workers"
+      ? process.env.DEV_BINDINGS === "1"
+        ? CLOUDFLARE_WORKERS_DEV_BINDINGS
+        : CLOUDFLARE_WORKERS_SHIM
+      : null,
 };
 
 // Public origin, used for absolute URLs in the sitemap and social meta.

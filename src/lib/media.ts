@@ -134,13 +134,16 @@ export type ImageRef = MediaKey | (string & {});
 const MEDIA_HOST = (import.meta.env.VITE_MEDIA_HOST ?? "").replace(/\/$/, "");
 
 /**
- * Whether to route images through Cloudflare transformations. Defaults to on in
- * production once a media host exists — `/cdn-cgi/image/` is served by the zone,
- * so it does not resolve on a local dev server. Force it with VITE_IMAGE_TRANSFORM.
+ * Whether to route images through Cloudflare transformations. Only ever in a
+ * production build — `/cdn-cgi/image/` is served by the zone, so it does not
+ * resolve on a local dev server whatever .env says. There it defaults to on once
+ * a media host exists; VITE_IMAGE_TRANSFORM=false turns it off.
  */
-const TRANSFORM = import.meta.env.VITE_IMAGE_TRANSFORM
-  ? import.meta.env.VITE_IMAGE_TRANSFORM !== "false"
-  : Boolean(MEDIA_HOST) && import.meta.env.PROD;
+const TRANSFORM =
+  import.meta.env.PROD &&
+  (import.meta.env.VITE_IMAGE_TRANSFORM
+    ? import.meta.env.VITE_IMAGE_TRANSFORM !== "false"
+    : Boolean(MEDIA_HOST));
 
 /** Resolve a slot to the URL of its original, full-size image. */
 export function mediaSrc(key: MediaKey): string {

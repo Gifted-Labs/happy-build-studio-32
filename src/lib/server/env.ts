@@ -2,8 +2,8 @@
  * Access to Cloudflare bindings and secrets from server-side code.
  *
  * `cloudflare:workers` resolves to the real runtime module in production and to
- * nitro's dev shim under `vite dev` (which reads `globalThis.__env__` / process
- * env), so this import is safe in both. Bindings themselves only exist when the
+ * an empty stand-in under `vite dev` (see cloudflare-workers-shim.ts), so this
+ * import is safe in both. Bindings themselves only exist when the
  * Worker is actually running with them configured — see `requireDb`.
  */
 import { env } from "cloudflare:workers";

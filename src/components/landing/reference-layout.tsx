@@ -338,8 +338,7 @@ function Hero() {
             Turning small contributions into meaningful impact every day
           </h1>
           <div className="border-l border-white/25 pl-6">
-            <div className="mb-4 text-xl font-bold">4.9/5</div>
-            <p className="font-semibold">Trusted by donors and community partners</p>
+            <p className="font-semibold">Every outreach is funded by people like you.</p>
             <SiteLink
               href="/donate"
               className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-brand-mint"
@@ -523,9 +522,8 @@ function ServicesMatrix() {
               ))}
             </div>
             <div className="my-7 h-px w-full bg-white/15" />
-            <div className="text-brand-mint">&#9733; &#9733; &#9733; &#9733; &#9733;</div>
-            <p className="mt-5 max-w-[230px] font-display text-xl">
-              Trusted by communities, volunteers, and donors
+            <p className="max-w-[230px] font-display text-xl">
+              Join the volunteers and donors behind every outreach
             </p>
             <SiteLink
               href="/contact"
@@ -565,8 +563,8 @@ function ImpactSplit() {
             className="absolute inset-y-0 left-[8%] w-[76%] rounded-lg object-cover"
           />
           <div className="absolute left-0 top-12 rounded-lg bg-white p-5 shadow-xl">
-            <strong className="block font-display text-2xl text-navy-900">500+</strong>
-            <span className="text-sm text-on-surface-variant">Active volunteers</span>
+            <strong className="block font-display text-2xl text-navy-900">200+</strong>
+            <span className="text-sm text-on-surface-variant">Pupils equipped to learn</span>
           </div>
           <ResponsiveImage
             src={images.water}
@@ -1010,11 +1008,6 @@ function FaqSection() {
             fit="cover"
             className="aspect-[4/5] w-[82%] rounded-lg object-cover"
           />
-          <div className="absolute bottom-8 right-0 w-[230px] rounded-lg bg-navy-900 p-6 text-white shadow-xl">
-            <div className="text-brand-mint">&#9733; &#9733; &#9733; &#9733; &#9733;</div>
-            <div className="mt-5 font-display text-3xl">4.9/5</div>
-            <p className="mt-3 text-sm text-white/65">Trusted for transparency and care.</p>
-          </div>
         </div>
         <div>
           <SectionLabel>FREQUENTLY ASKED QUESTIONS</SectionLabel>
@@ -1082,28 +1075,28 @@ function TestimonialBand() {
                 />
               ))}
             </div>
-            What people say
+            Our commitment
           </div>
-          <h2 className="max-w-xl font-display text-h1">Building trust through real experiences</h2>
+          <h2 className="max-w-xl font-display text-h1">
+            Dignity and compassion at every outreach
+          </h2>
         </div>
         <blockquote className="rounded-lg bg-white p-8 text-ink-900 shadow-2xl md:p-10">
-          <div className="mb-8 text-brand-mint">&#9733; &#9733; &#9733; &#9733; &#9733;</div>
           <p className="font-display text-xl leading-8">
-            Life Story keeps us informed and shows how support becomes practical change. Their
-            commitment to communities gives me confidence in every contribution.
+            We believe in treating everyone with respect and compassion, aiming to extend help and
+            show love to all who reach out to us.
           </p>
           <div className="mt-12 flex items-center gap-3 border-t border-border pt-6">
-            <ResponsiveImage
-              src={images.portrait}
-              alt="Kojo Boateng"
-              width={88}
-              height={88}
-              fit="cover"
-              className="h-11 w-11 rounded-full object-cover"
+            <img
+              src="/life-story-bird-navy.png"
+              alt=""
+              width="895"
+              height="990"
+              className="h-11 w-auto object-contain"
             />
             <div>
-              <cite className="not-italic font-semibold">Kojo Boateng</cite>
-              <div className="text-sm text-on-surface-variant">Community partner</div>
+              <cite className="not-italic font-semibold">Life Story Charitable Foundation</cite>
+              <div className="text-sm text-on-surface-variant">Our commitment</div>
             </div>
           </div>
         </blockquote>

@@ -22,15 +22,25 @@
   "compatibility_flags": ["nodejs_compat"],
 
   /**
-   * Preview host. The live site stays on the Pages project at the apex domain;
-   * this subdomain serves the Worker so the new build can be reviewed on the real
-   * domain without touching production. `custom_domain` makes wrangler create the
-   * DNS record and the route on deploy.
+   * The Worker serves the live site at the apex and www, replacing the Pages
+   * project that used to. `custom_domain` makes wrangler create the DNS record
+   * and the route on deploy. Sending www to the apex belongs in a zone redirect
+   * rule, which runs before the Worker: a redirect in src/server.ts would miss
+   * the prerendered pages, which static assets serve without invoking it.
    *
-   * src/server.ts sends `x-robots-tag: noindex` for every host that is not the
-   * apex, so this preview never competes with the live site in search.
+   * The preview subdomain stays for reviewing changes. src/server.ts sends
+   * `x-robots-tag: noindex` for every host that is not the apex or www, so it
+   * never competes with the live site in search.
    */
   "routes": [
+    {
+      "pattern": "lifestorycharitablefoundation.com",
+      "custom_domain": true,
+    },
+    {
+      "pattern": "www.lifestorycharitablefoundation.com",
+      "custom_domain": true,
+    },
     {
       "pattern": "preview.lifestorycharitablefoundation.com",
       "custom_domain": true,

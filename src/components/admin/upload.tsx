@@ -43,12 +43,15 @@ export function UploadButton({
   prefix,
   label,
   multiple = false,
+  primary = false,
   onUploaded,
 }: {
   /** Folder in the bucket, e.g. "projects/krofrom-christmas-outreach". */
   prefix: string;
   label: string;
   multiple?: boolean;
+  /** Drawn as the section's main action rather than a secondary one. */
+  primary?: boolean;
   /** Called once per successfully stored photograph, with its object key. */
   onUploaded: (key: string) => void;
 }) {
@@ -88,7 +91,7 @@ export function UploadButton({
   const busy = status?.startsWith("Uploading") ?? false;
 
   return (
-    <div className="mt-2">
+    <div className="inline-flex flex-wrap items-center gap-x-3 gap-y-2">
       <input
         ref={input}
         type="file"
@@ -99,19 +102,24 @@ export function UploadButton({
       />
       <Button
         type="button"
-        variant="outline"
+        variant={primary ? "default" : "outline"}
         size="sm"
         onClick={() => input.current?.click()}
         disabled={busy}
+        className={primary ? "bg-navy-900 hover:bg-navy-800" : "border-slate-200 bg-white"}
       >
         {busy ? <Loader2 className="animate-spin" aria-hidden /> : <ImagePlus aria-hidden />}
         {label}
       </Button>
-      {status ? <span className="ml-3 text-xs text-muted-foreground">{status}</span> : null}
+      {status ? (
+        <span role="status" className="text-xs text-slate-500">
+          {status}
+        </span>
+      ) : null}
       {error ? (
         <p
           role="alert"
-          className="mt-2 flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-2 text-xs text-destructive"
+          className="flex w-full items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-2 text-xs text-destructive"
         >
           <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden />
           <span>{error}</span>

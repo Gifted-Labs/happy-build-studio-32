@@ -26,6 +26,20 @@ npm run preview:worker           # builds, then `wrangler dev`
 Leaving `RESEND_API_KEY` blank is fine: submissions are still stored, and the row
 records `email_status='failed'`.
 
+To work on `/admin` or the CMS pages with content in them, give the dev server
+wrangler's local D1 and R2 instead, filled with a copy of production:
+
+```bash
+npx wrangler d1 export lifestory-submissions --remote --output prod.sql
+rm -rf .wrangler/state/v3/d1      # start the local copy afresh
+npx wrangler d1 execute lifestory-submissions --local --file prod.sql
+rm prod.sql                       # it holds everyone's enquiries
+DEV_BINDINGS=1 npm run dev
+```
+
+`/admin` then opens without Cloudflare Access as `dev@localhost`, and anything
+saved goes to the local copy only — never the live database or bucket.
+
 ## Deploying
 
 > [!IMPORTANT]

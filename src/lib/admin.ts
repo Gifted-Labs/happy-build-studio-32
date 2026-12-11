@@ -190,7 +190,7 @@ const projectSchema = z.object({
     .array(z.object({ title: line(120), body: line(1000), detail: z.string().trim().max(1000) }))
     .max(12),
   faqs: z.array(z.tuple([line(300), line(2000)])).max(20),
-  gallery: z.array(photoSchema).max(60),
+  gallery: z.array(photoSchema).max(200),
   published: z.boolean(),
 });
 

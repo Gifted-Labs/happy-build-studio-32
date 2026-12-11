@@ -227,8 +227,8 @@ function ImpactSection() {
             className="absolute inset-y-0 left-[8%] w-[76%] rounded-lg object-cover"
           />
           <div className="absolute left-0 top-12 rounded-lg bg-white p-5 shadow-xl">
-            <strong className="block font-display text-2xl text-navy-900">500+</strong>
-            <span className="text-sm text-on-surface-variant">People supported</span>
+            <strong className="block font-display text-2xl text-navy-900">200+</strong>
+            <span className="text-sm text-on-surface-variant">Pupils equipped to learn</span>
           </div>
           <ResponsiveImage
             src={siteImages.education}
@@ -533,27 +533,27 @@ function TestimonialBand() {
       <div className="absolute inset-0 bg-gradient-to-r from-navy-900/75 via-navy-900/35 to-navy-900/70" />
       <div className="relative z-10 mx-auto grid max-w-max-width items-end gap-12 px-6 lg:grid-cols-2">
         <div className="pb-4">
-          <SectionLabel dark>REAL EXPERIENCES</SectionLabel>
-          <h2 className="max-w-xl font-display text-h1">Building trust through real experiences</h2>
+          <SectionLabel dark>OUR COMMITMENT</SectionLabel>
+          <h2 className="max-w-xl font-display text-h1">
+            Dignity and compassion at every outreach
+          </h2>
         </div>
         <blockquote className="rounded-lg bg-white p-8 text-ink-900 shadow-2xl md:p-10">
-          <div className="mb-8 text-brand-mint">&#9733; &#9733; &#9733; &#9733; &#9733;</div>
           <p className="font-display text-xl leading-8">
-            Life Story keeps us informed and shows how support becomes practical change. Their
-            transparent approach gives our community confidence in every contribution.
+            We believe in treating everyone with respect and compassion, aiming to extend help and
+            show love to all who reach out to us.
           </p>
           <div className="mt-12 flex items-center gap-3 border-t border-border pt-6">
-            <ResponsiveImage
-              src={siteImages.about}
-              alt="Akosua Boateng"
-              width={88}
-              height={88}
-              fit="cover"
-              className="h-11 w-11 rounded-full object-cover"
+            <img
+              src="/life-story-bird-navy.png"
+              alt=""
+              width="895"
+              height="990"
+              className="h-11 w-auto object-contain"
             />
             <div>
-              <cite className="not-italic font-semibold">Akosua Boateng</cite>
-              <div className="text-sm text-on-surface-variant">Community partner</div>
+              <cite className="not-italic font-semibold">Life Story Charitable Foundation</cite>
+              <div className="text-sm text-on-surface-variant">Our commitment</div>
             </div>
           </div>
         </blockquote>
@@ -600,11 +600,6 @@ function FaqSection() {
             fit="cover"
             className="aspect-[4/5] w-[82%] rounded-lg object-cover"
           />
-          <div className="absolute bottom-8 right-0 w-[230px] rounded-lg bg-navy-900 p-6 text-white shadow-xl">
-            <div className="text-brand-mint">&#9733; &#9733; &#9733; &#9733; &#9733;</div>
-            <div className="mt-5 font-display text-3xl">4.9/5</div>
-            <p className="mt-3 text-sm text-white/65">Trusted by our community and partners.</p>
-          </div>
         </div>
         <div>
           <SectionLabel>FREQUENTLY ASKED QUESTIONS</SectionLabel>

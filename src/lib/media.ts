@@ -48,6 +48,18 @@ export const media = {
   portrait: slot("site/portrait.jpg", stock.portrait),
   landscape: slot("site/landscape.jpg", stock.landscape),
 
+  /**
+   * Home hero slideshow, in display order. Copies of gallery photographs rather
+   * than references to them, so editing a gallery in /admin can never break the
+   * hero. Landscape only: the hero crops to a wide frame with its text on the left.
+   */
+  "hero/01": slot("site/hero/01.jpg", stock.education),
+  "hero/02": slot("site/hero/02.jpg", stock.community),
+  "hero/03": slot("site/hero/03.jpg", stock.about),
+  "hero/04": slot("site/hero/04.jpg", stock.hero),
+  "hero/05": slot("site/hero/05.jpg", stock.community),
+  "hero/06": slot("site/hero/06.jpg", stock.education),
+
   // News stories.
   news1: slot("news/community-hub.jpg", stock.news1),
   news2: slot("news/digital-divide.jpg", stock.news2),
@@ -193,3 +205,76 @@ export function srcSet(src: string, widths: number[], options: TransformOptions 
   if (!TRANSFORM) return "";
   return widths.map((w) => `${cfImage(src, { ...options, width: w })} ${w}w`).join(", ");
 }
+
+/**
+ * Videos, served from the same R2 bucket as the photographs. Each was re-encoded
+ * to H.264 for playback in every browser, with all metadata stripped, and carries
+ * its true display size so the player keeps the shape it was filmed in.
+ */
+export type Video = {
+  /** Object key of the MP4 in R2. */
+  src: string;
+  /** Object key of the still shown before playback. */
+  poster: string;
+  width: number;
+  height: number;
+  title: string;
+  /** Shown on the card, so a visitor knows the commitment before pressing play. */
+  duration: string;
+};
+
+export const videos = {
+  "jersey-donation-recap": {
+    src: "videos/jersey-donation-recap.mp4",
+    poster: "videos/jersey-donation-recap.jpg",
+    width: 1920,
+    height: 1080,
+    title: "Jersey donation and football day with Breman M/A 2012 old students",
+    duration: "1:48",
+  },
+  "krofrom-highlights": {
+    src: "videos/krofrom-highlights.mp4",
+    poster: "videos/krofrom-highlights.jpg",
+    width: 720,
+    height: 1280,
+    title: "Highlights from the Krofrom Christmas outreach",
+    duration: "0:56",
+  },
+  "krofrom-christmas-outreach": {
+    src: "videos/krofrom-christmas-outreach.mp4",
+    poster: "videos/krofrom-christmas-outreach.jpg",
+    width: 720,
+    height: 1280,
+    title: "Words shared with the Krofrom community on Christmas Day",
+    duration: "5:57",
+  },
+  "krofrom-sharing": {
+    src: "videos/krofrom-sharing.mp4",
+    poster: "videos/krofrom-sharing.jpg",
+    width: 480,
+    height: 848,
+    title: "Volunteers sharing food and drinks at Krofrom",
+    duration: "0:31",
+  },
+  "krofrom-arrival": {
+    src: "videos/krofrom-arrival.mp4",
+    poster: "videos/krofrom-arrival.jpg",
+    width: 480,
+    height: 848,
+    title: "The team arriving in Krofrom",
+    duration: "0:09",
+  },
+} satisfies Record<string, Video>;
+
+export type VideoKey = keyof typeof videos;
+
+/** Which videos appear on which outreach page, in order. */
+export const projectVideos: Partial<Record<string, VideoKey[]>> = {
+  "jersey-donation-2024": ["jersey-donation-recap"],
+  "krofrom-christmas-outreach": [
+    "krofrom-highlights",
+    "krofrom-christmas-outreach",
+    "krofrom-sharing",
+    "krofrom-arrival",
+  ],
+};

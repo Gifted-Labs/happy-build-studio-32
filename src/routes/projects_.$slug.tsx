@@ -5,7 +5,8 @@ import { Icon } from "../components/landing/motion";
 import { ActionBand, PageShell, siteImages } from "../components/site/page-shell";
 import { ResponsiveImage } from "../components/site/responsive-image";
 import { SiteLink } from "../components/site/site-link";
-import { resolveImage, cfImage } from "../lib/media";
+import { VideoPlayer } from "../components/site/video-player";
+import { resolveImage, cfImage, projectVideos, videos } from "../lib/media";
 import { loadProjectPage } from "../lib/content";
 
 const SITE_URL = (
@@ -52,6 +53,7 @@ export const Route = createFileRoute("/projects_/$slug")({
 
 function ProjectDetailPage() {
   const { project, siblings } = Route.useLoaderData();
+  const films = (projectVideos[project.slug] ?? []).map((key) => videos[key]);
   const [openStep, setOpenStep] = useState(0);
   const [openFaq, setOpenFaq] = useState(0);
   const [activeImage, setActiveImage] = useState<number | null>(null);
@@ -302,6 +304,34 @@ function ProjectDetailPage() {
                 })}
               </div>
             </section>
+
+            {films.length > 0 ? (
+              <section aria-labelledby="project-videos" className="border-t border-border py-16">
+                <SectionLabel>WATCH THE OUTREACH</SectionLabel>
+                <h2 id="project-videos" className="font-display text-h1 text-navy-900">
+                  See the day for yourself
+                </h2>
+                {/*
+                 * Landscape films take the full row; portrait ones share it, so
+                 * each keeps the shape it was filmed in rather than being cropped
+                 * to fit a uniform grid.
+                 */}
+                <div className="mt-10 grid grid-cols-2 items-start gap-4 md:grid-cols-4">
+                  {films.map((film) => (
+                    <figure
+                      key={film.src}
+                      className={film.width > film.height ? "col-span-full" : undefined}
+                    >
+                      <VideoPlayer video={film} className="rounded-lg" />
+                      <figcaption className="mt-3 text-sm leading-5 text-on-surface-variant">
+                        <span className="font-semibold text-navy-900">{film.title}</span>
+                        <span className="block text-xs">{film.duration}</span>
+                      </figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </section>
+            ) : null}
 
             <section className="border-t border-border py-16">
               <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">

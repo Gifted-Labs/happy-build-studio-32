@@ -7,7 +7,25 @@
 import { fileURLToPath } from "node:url";
 
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import type { Plugin } from "vite";
 import { STATIC_PAGES, isDynamicPath } from "./src/lib/site-pages";
+
+// Stand-in for the Workers-only `cloudflare:workers` module wherever nitro is not running.
+const CLOUDFLARE_WORKERS_SHIM = fileURLToPath(
+  new URL("./src/lib/server/cloudflare-workers-shim.ts", import.meta.url),
+);
+
+/**
+ * nitro is build-only, so under `vite dev` nothing provides `cloudflare:workers`
+ * and SSR fails at module load. Point it at the shim for the dev server only;
+ * builds are handled per pass below.
+ */
+const cloudflareWorkersDevShim: Plugin = {
+  name: "cloudflare-workers-dev-shim",
+  apply: "serve",
+  enforce: "pre",
+  resolveId: (id) => (id === "cloudflare:workers" ? CLOUDFLARE_WORKERS_SHIM : null),
+};
 
 // Public origin, used for absolute URLs in the sitemap and social meta.
 const SITE_URL = process.env.VITE_SITE_URL ?? "https://lifestorycharitablefoundation.com";
@@ -48,15 +66,10 @@ export default defineConfig({
    */
   vite: PRERENDER_PASS
     ? {
-        resolve: {
-          alias: {
-            "cloudflare:workers": fileURLToPath(
-              new URL("./src/lib/server/cloudflare-workers-shim.ts", import.meta.url),
-            ),
-          },
-        },
+        resolve: { alias: { "cloudflare:workers": CLOUDFLARE_WORKERS_SHIM } },
       }
     : {
+        plugins: [cloudflareWorkersDevShim],
         build: { rolldownOptions: { external: ["cloudflare:workers"] } },
       },
 

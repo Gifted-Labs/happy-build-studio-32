@@ -151,12 +151,12 @@ magick input.jpg -auto-orient -strip -resize '2400x2400>' -quality 86 output.jpg
 ```
 
 > [!IMPORTANT]
-> `VITE_IMAGE_TRANSFORM` is set to `false`, and must stay that way until
-> `lifestorycharitablefoundation.com` is attached. `cfImage()` builds a **relative** `/cdn-cgi/image/`
-> URL, which is served by the Cloudflare zone hosting the site — it does not exist
-> on `*.workers.dev`. Turning transforms on before the domain is attached makes
-> every image 404. Once the zone is live, enable Image Transformations on it and
-> set this to `true` to get the responsive `srcset` ladder.
+> `VITE_IMAGE_TRANSFORM` is `true`: Image Transformations are enabled on the
+> `lifestorycharitablefoundation.com` zone, and the bucket is served from
+> `media.lifestorycharitablefoundation.com` in the same zone. `cfImage()` builds a
+> **relative** `/cdn-cgi/image/` URL, which only the zone serves — it does not exist
+> on `*.workers.dev` or a local server, so set this to `false` for a build served
+> from anywhere else, or every image 404s.
 
 ## How the build works
 

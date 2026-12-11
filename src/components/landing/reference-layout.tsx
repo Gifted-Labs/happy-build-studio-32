@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Icon } from "./motion";
 import { ResponsiveImage } from "../site/responsive-image";
 import { SiteLink } from "../site/site-link";
+import { VideoPlayer } from "../site/video-player";
 import { NewsletterForm } from "../forms/newsletter-form";
-import type { MediaKey } from "../../lib/media";
+import { videos, type MediaKey } from "../../lib/media";
 
 /**
  * Named slots this layout uses, resolved against the manifest in lib/media.ts.
@@ -21,7 +22,6 @@ const images = {
   news2: "news2",
   news3: "news3",
   portrait: "portrait",
-  landscape: "landscape",
 } satisfies Record<string, MediaKey>;
 
 const navigation = [
@@ -65,104 +65,252 @@ export function LandingNav() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
+    let frame = 0;
     const update = () => {
-      setScrolled(window.scrollY > 48);
+      frame = 0;
+      const y = window.scrollY;
+      // Separate on/off thresholds, so resting near one cannot flicker the bar.
+      setScrolled((current) => (current ? y > 16 : y > 64));
       setMenuOpen(false);
     };
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
     update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.cancelAnimationFrame(frame);
+    };
   }, []);
 
+  /**
+   * The outer <nav> never moves; only the bar inside it changes, and only through
+   * properties that interpolate (width between two lengths, margin, height,
+   * radius, shadow). Switching between centred and full-bleed positioning
+   * instead — left/translate against inset — cannot be animated and jumps.
+   */
   return (
     <nav
       aria-label="Primary navigation"
-      className={`fixed z-50 transition-all duration-300 ${
-        scrolled
-          ? "inset-x-0 top-0 h-16 bg-navy-900 shadow-xl"
-          : "left-1/2 top-5 h-[72px] w-[min(92%,1240px)] -translate-x-1/2 rounded-lg bg-navy-900/95 shadow-xl backdrop-blur-xl"
-      }`}
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center"
     >
-      <div className="mx-auto flex h-full max-w-max-width items-center justify-between px-5 md:px-7">
-        <SiteLink href="/" className="flex items-center gap-2">
-          <img
-            src="/life-story-bird-white.png"
-            alt=""
-            width="895"
-            height="990"
-            className="h-11 w-auto object-contain"
-          />
-          <span className="uppercase leading-none text-white">
-            <strong className="block font-display text-base">Life Story</strong>
-            <span className="mt-1 block text-[0.625rem] font-semibold">Foundation</span>
-          </span>
-        </SiteLink>
-        <div className="hidden items-center gap-7 md:flex">
-          {navigation.map(([label, href]) => (
-            <SiteLink
-              key={label}
-              href={href}
-              className="text-sm font-medium text-white/80 hover:text-brand-mint"
-            >
-              {label}
-            </SiteLink>
-          ))}
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-navigation"
-            onClick={() => setMenuOpen((current) => !current)}
-            className="grid h-11 w-11 place-items-center rounded-md text-white transition-colors hover:bg-white/10 md:hidden"
-          >
-            <Icon name={menuOpen ? "close" : "menu"} className="text-[24px]" />
-          </button>
-          <SiteLink
-            href="/donate"
-            className="inline-flex h-11 items-center gap-2 rounded-md bg-brand-mint px-4 text-sm font-semibold text-ink-900"
-          >
-            Donate <Icon name="arrow_outward" className="text-[18px]" />
+      <div
+        className={`pointer-events-auto relative backdrop-blur-xl transition-[width,margin,height,border-radius,box-shadow,background-color] duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+          scrolled
+            ? "mt-0 h-16 w-full rounded-none bg-white shadow-md"
+            : "mt-5 h-[72px] w-[min(92%,1240px)] rounded-lg bg-white/95 shadow-xl"
+        }`}
+      >
+        <div className="mx-auto flex h-full max-w-max-width items-center justify-between px-5 md:px-7">
+          <SiteLink href="/" className="flex items-center gap-2">
+            <img
+              src="/life-story-bird-navy.png"
+              alt=""
+              width="895"
+              height="990"
+              className="h-11 w-auto object-contain"
+            />
+            <span className="uppercase leading-none text-navy-900">
+              <strong className="block font-display text-base">Life Story</strong>
+              <span className="mt-1 block text-[0.625rem] font-semibold">Foundation</span>
+            </span>
           </SiteLink>
-        </div>
-      </div>
-      {menuOpen ? (
-        <div
-          id="mobile-navigation"
-          className="absolute inset-x-0 top-full mt-2 overflow-hidden rounded-lg border border-white/10 bg-navy-900 p-2 shadow-2xl md:hidden"
-        >
-          {navigation.map(([label, href]) => (
-            <SiteLink
-              key={label}
-              href={href}
-              onClick={() => setMenuOpen(false)}
-              className="flex min-h-12 items-center rounded-md px-4 text-sm font-semibold text-white/85 transition-colors hover:bg-white/10 hover:text-brand-mint"
+          <div className="hidden items-center gap-7 md:flex">
+            {navigation.map(([label, href]) => (
+              <SiteLink
+                key={label}
+                href={href}
+                className="text-sm font-medium text-navy-900/80 transition-colors hover:text-primary"
+              >
+                {label}
+              </SiteLink>
+            ))}
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-navigation"
+              onClick={() => setMenuOpen((current) => !current)}
+              className="grid h-11 w-11 place-items-center rounded-md text-navy-900 transition-colors hover:bg-navy-900/5 md:hidden"
             >
-              {label}
+              <Icon name={menuOpen ? "close" : "menu"} className="text-[24px]" />
+            </button>
+            <SiteLink
+              href="/donate"
+              className="inline-flex h-11 items-center gap-2 rounded-md bg-navy-900 px-4 text-sm font-semibold text-white transition-colors hover:bg-primary"
+            >
+              Donate <Icon name="arrow_outward" className="text-[18px]" />
             </SiteLink>
-          ))}
+          </div>
         </div>
-      ) : null}
+        {menuOpen ? (
+          <div
+            id="mobile-navigation"
+            className="absolute inset-x-0 top-full mt-2 overflow-hidden rounded-lg border border-navy-900/10 bg-white p-2 shadow-2xl md:hidden"
+          >
+            {navigation.map(([label, href]) => (
+              <SiteLink
+                key={label}
+                href={href}
+                onClick={() => setMenuOpen(false)}
+                className="flex min-h-12 items-center rounded-md px-4 text-sm font-semibold text-navy-900/85 transition-colors hover:bg-navy-900/5 hover:text-primary"
+              >
+                {label}
+              </SiteLink>
+            ))}
+          </div>
+        ) : null}
+      </div>
     </nav>
+  );
+}
+
+/**
+ * Photographs from the foundation's own outreaches, one moment from each, in the
+ * order they play. The first is the LCP image, so it should stay the strongest.
+ */
+const heroSlides: Array<{ src: MediaKey; alt: string }> = [
+  {
+    src: "hero/01",
+    alt: "Pupils at Breman M/A Basic School holding up their new exercise books",
+  },
+  {
+    src: "hero/02",
+    alt: "A Life Story Foundation volunteer celebrating with pupils at Breman M/A Basic School",
+  },
+  {
+    src: "hero/03",
+    alt: "Children at Remar Kumasi Children's Home with the foodstuffs and groceries donated to them",
+  },
+  {
+    src: "hero/04",
+    alt: "A trophy being presented to a young player at the Life Story Foundation jersey donation",
+  },
+  {
+    src: "hero/05",
+    alt: "The Life Story Foundation team with members of the Krofrom community at the Christmas outreach",
+  },
+  {
+    src: "hero/06",
+    alt: "Volunteers and pupils raising their exercise books at the Books & Pens donation",
+  },
+];
+
+const SLIDE_MS = 6500;
+
+/**
+ * Cross-fading backdrop for the hero.
+ *
+ * Slides after the first are mounted one step ahead of being shown, so the page
+ * pays for one photograph up front and the next downloads while the current one
+ * is on screen. It holds still for anyone who prefers reduced motion, pauses
+ * while the dots are hovered or focused and while the tab is in the background,
+ * and the dots step to any photograph by hand.
+ */
+function HeroSlideshow() {
+  const [active, setActive] = useState(0);
+  const [mounted, setMounted] = useState(1);
+  const [still, setStill] = useState(false);
+  const [held, setHeld] = useState(false);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setStill(true);
+  }, []);
+
+  // Keep the next slide mounted so it has loaded by the time it fades in.
+  useEffect(() => {
+    setMounted((count) => Math.max(count, Math.min(active + 2, heroSlides.length)));
+  }, [active]);
+
+  const playing = !still && !held;
+
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        setActive((index) => (index + 1) % heroSlides.length);
+      }
+    }, SLIDE_MS);
+    return () => window.clearInterval(timer);
+  }, [playing]);
+
+  const show = (index: number) => {
+    setMounted((count) => Math.max(count, Math.min(index + 2, heroSlides.length)));
+    setActive(index);
+  };
+
+  return (
+    <>
+      <div
+        aria-roledescription="carousel"
+        aria-label="Photographs from our outreaches"
+        className="absolute inset-0"
+      >
+        {heroSlides.slice(0, mounted).map((slide, index) => (
+          <div
+            key={slide.src}
+            role="group"
+            aria-roledescription="slide"
+            aria-label={`${index + 1} of ${heroSlides.length}`}
+            aria-hidden={index !== active}
+            className={`absolute inset-0 transition-opacity duration-[1400ms] ease-out ${
+              index === active ? "opacity-100" : "opacity-0"
+            }`}
+          >
+            <ResponsiveImage
+              src={slide.src}
+              alt={slide.alt}
+              width={2000}
+              height={1200}
+              sizes="100vw"
+              priority={index === 0}
+              fit="cover"
+              className={`h-full w-full object-cover ease-linear motion-safe:transition-transform motion-safe:duration-[8000ms] ${
+                index === active && playing ? "scale-100" : "scale-[1.06]"
+              }`}
+            />
+          </div>
+        ))}
+      </div>
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,oklch(0.22_0.08_254/0.92)_0%,oklch(0.22_0.08_254/0.68)_35%,oklch(0.22_0.08_254/0.1)_72%)]" />
+      <div
+        className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 drop-shadow"
+        onMouseEnter={() => setHeld(true)}
+        onMouseLeave={() => setHeld(false)}
+        onFocus={() => setHeld(true)}
+        onBlur={() => setHeld(false)}
+      >
+        {heroSlides.map((slide, index) => (
+          <button
+            key={slide.src}
+            type="button"
+            onClick={() => show(index)}
+            aria-label={`Show photograph ${index + 1} of ${heroSlides.length}`}
+            aria-current={index === active}
+            className="grid h-6 w-6 place-items-center"
+          >
+            <span
+              className={`block h-1.5 rounded-full transition-all duration-300 ${
+                index === active ? "w-5 bg-white" : "w-1.5 bg-white/50"
+              }`}
+            />
+          </button>
+        ))}
+      </div>
+    </>
   );
 }
 
 function Hero() {
   return (
-    <section className="relative flex h-[clamp(680px,92svh,820px)] min-h-[680px] items-end overflow-hidden bg-navy-900 text-white">
-      <ResponsiveImage
-        src={images.hero}
-        alt="Children learning together"
-        width={2000}
-        height={1200}
-        sizes="100vw"
-        priority
-        fit="cover"
-        className="absolute inset-0 h-full w-full object-cover"
-      />
-      <div className="absolute inset-0 bg-[linear-gradient(90deg,oklch(0.22_0.08_254/0.92)_0%,oklch(0.22_0.08_254/0.68)_35%,oklch(0.22_0.08_254/0.1)_72%)]" />
-      <div className="relative z-10 mx-auto flex h-full w-full max-w-max-width flex-col justify-between px-6 pb-14 pt-36">
+    // Exactly one screen tall, so the next section only appears on scroll; it
+    // grows rather than clipping when a short phone needs more room for the copy.
+    <section className="relative flex min-h-svh items-end overflow-hidden bg-navy-900 text-white">
+      <HeroSlideshow />
+      <div className="relative z-10 mx-auto flex min-h-svh w-full max-w-max-width flex-col justify-between px-6 pb-20 pt-36">
         <div className="max-w-md">
           <div className="mb-5 inline-flex items-center gap-3 rounded-full bg-white/10 px-3 py-2 text-sm backdrop-blur-md">
             <div className="flex -space-x-2">
@@ -475,14 +623,31 @@ function ImpactSplit() {
   );
 }
 
+/** The film behind "Watch our story": landscape, so it fills a 16:9 player. */
+const storyVideo = videos["jersey-donation-recap"];
+
+/**
+ * The play button opens the film in a modal <dialog>, which brings focus
+ * trapping, Escape to close and an inert page behind it for free. Closing it
+ * pauses playback rather than leaving sound running behind the page.
+ */
 function StoryBand() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const player = useRef<HTMLVideoElement>(null);
+
+  const open = () => {
+    dialog.current?.showModal();
+    // Started from the click, so browsers allow it to play with sound.
+    void player.current?.play().catch(() => {});
+  };
+
   return (
     <section className="relative flex h-[560px] items-center justify-center overflow-hidden text-center text-white">
       <ResponsiveImage
-        src={images.landscape}
-        alt="Ghana landscape"
-        width={2000}
-        height={1120}
+        src={storyVideo.poster}
+        alt=""
+        width={1920}
+        height={1080}
         sizes="100vw"
         fit="cover"
         className="absolute inset-0 h-full w-full object-cover"
@@ -495,14 +660,40 @@ function StoryBand() {
           Collective support from donors, volunteers, and partners provides opportunity and dignity
           to communities.
         </p>
-        <SiteLink
-          href="/about"
-          aria-label="Read our story"
-          className="mx-auto mt-16 grid h-20 w-20 place-items-center rounded-full bg-brand-mint text-ink-900 shadow-xl"
+        <button
+          type="button"
+          onClick={open}
+          aria-label={`Play video: ${storyVideo.title} (${storyVideo.duration})`}
+          className="group mx-auto mt-14 grid h-20 w-20 place-items-center rounded-full bg-brand-mint text-ink-900 shadow-xl transition-transform duration-300 hover:scale-105"
         >
-          <Icon name="play_arrow" filled className="text-[30px]" />
-        </SiteLink>
+          <span className="absolute h-20 w-20 rounded-full bg-brand-mint/40 motion-safe:animate-ping" />
+          <Icon name="play_arrow" filled className="relative text-[30px]" />
+        </button>
+        <p className="mt-4 text-sm font-semibold text-white/70">
+          Watch the film · {storyVideo.duration}
+        </p>
       </div>
+
+      <dialog
+        ref={dialog}
+        aria-label={storyVideo.title}
+        onClose={() => player.current?.pause()}
+        onClick={(event) => {
+          // A click on the dimmed backdrop lands on the <dialog> itself.
+          if (event.target === event.currentTarget) dialog.current?.close();
+        }}
+        className="m-auto w-[min(92vw,calc(82svh*16/9))] max-w-none overflow-visible bg-transparent p-0 backdrop:bg-navy-900/90 backdrop:backdrop-blur-sm"
+      >
+        <button
+          type="button"
+          onClick={() => dialog.current?.close()}
+          aria-label="Close video"
+          className="absolute -top-12 right-0 grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+        >
+          <Icon name="close" className="text-[22px]" />
+        </button>
+        <VideoPlayer ref={player} video={storyVideo} className="rounded-lg shadow-2xl" />
+      </dialog>
     </section>
   );
 }

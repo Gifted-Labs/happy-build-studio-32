@@ -267,6 +267,22 @@ export const videos = {
     title: "The team arriving in Krofrom",
     duration: "0:09",
   },
+  "valentines-day-celebration": {
+    src: "videos/valentines-day-celebration.mp4",
+    poster: "videos/valentines-day-celebration.jpg",
+    width: 1920,
+    height: 1080,
+    title: "Pupils at Ntoso Basic School celebrating with their sanitary pads",
+    duration: "0:09",
+  },
+  "valentines-day-pupil-speaks": {
+    src: "videos/valentines-day-pupil-speaks.mp4",
+    poster: "videos/valentines-day-pupil-speaks.jpg",
+    width: 1920,
+    height: 1080,
+    title: "A pupil addressing the class during the Valentine's Day visit",
+    duration: "0:12",
+  },
 } satisfies Record<string, Video>;
 
 export type VideoKey = keyof typeof videos;
@@ -280,4 +296,5 @@ export const projectVideos: Partial<Record<string, VideoKey[]>> = {
     "krofrom-sharing",
     "krofrom-arrival",
   ],
+  "valentines-day-pad-donation-2023": ["valentines-day-celebration", "valentines-day-pupil-speaks"],
 };

@@ -37,6 +37,7 @@ const CATEGORY_ICONS: Record<string, string> = {
   Education: "school",
   Community: "groups",
   "Children & Welfare": "volunteer_activism",
+  "Health & Hygiene": "health_and_safety",
 };
 
 /**

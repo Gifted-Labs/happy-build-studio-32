@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ActionBand, InfoGrid, PageShell, siteImages } from "../components/site/page-shell";
 import { Icon } from "../components/landing/motion";
 import { SectionLabel } from "../components/landing/reference-layout";
-import { DonationForm } from "../components/forms/donation-form";
+import { PaymentDetails } from "../components/site/payment-details";
 
 export const Route = createFileRoute("/donate")({
   validateSearch: (search: Record<string, unknown>) => {
@@ -46,7 +46,7 @@ function DonatePage() {
               ))}
             </div>
           </div>
-          <DonationForm defaultAmount={amount} />
+          <PaymentDetails amount={amount} />
         </div>
       </section>
       <InfoGrid
@@ -56,7 +56,7 @@ function DonatePage() {
           {
             icon: "encrypted",
             title: "Secure Process",
-            body: "Our team provides the current approved payment options and confirms each contribution.",
+            body: "Gifts go straight to the foundation's own Zenith Bank account or MTN MoMo wallet, and we confirm each one.",
           },
           {
             icon: "monitoring",

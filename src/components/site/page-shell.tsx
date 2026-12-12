@@ -12,7 +12,6 @@ export const siteImages = {
   education: "education",
   water: "water",
   health: "health",
-  news: "news1",
   portrait: "portrait",
   landscape: "landscape",
   hero: "hero",

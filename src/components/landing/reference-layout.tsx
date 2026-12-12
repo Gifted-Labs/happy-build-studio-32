@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { Icon } from "./motion";
 import { ResponsiveImage } from "../site/responsive-image";
 import { SiteLink } from "../site/site-link";
 import { VideoPlayer } from "../site/video-player";
 import { NewsletterForm } from "../forms/newsletter-form";
 import { videos, type MediaKey } from "../../lib/media";
+import { loadProjects, type Project } from "../../lib/content";
 
 /**
  * Named slots this layout uses, resolved against the manifest in lib/media.ts.
@@ -18,9 +19,6 @@ const images = {
   education: "education",
   water: "water",
   health: "health",
-  news1: "news1",
-  news2: "news2",
-  news3: "news3",
   portrait: "portrait",
 } satisfies Record<string, MediaKey>;
 
@@ -32,6 +30,12 @@ const navigation = [
   ["FAQs", "/faq"],
   ["Contact", "/contact"],
 ];
+
+/** A section stays current on its own pages too: /projects/some-outreach lights Projects. */
+function isCurrentSection(pathname: string, href: string) {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 export function SectionLabel({ children, dark = false }: { children: string; dark?: boolean }) {
   return (
@@ -63,6 +67,7 @@ export function ActionLink({ href, children }: { href: string; children: string 
 export function LandingNav() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = useLocation({ select: (location) => location.pathname });
 
   useEffect(() => {
     let frame = 0;
@@ -117,15 +122,23 @@ export function LandingNav() {
             </span>
           </SiteLink>
           <div className="hidden items-center gap-7 md:flex">
-            {navigation.map(([label, href]) => (
-              <SiteLink
-                key={label}
-                href={href}
-                className="text-sm font-medium text-navy-900/80 transition-colors hover:text-primary"
-              >
-                {label}
-              </SiteLink>
-            ))}
+            {navigation.map(([label, href]) => {
+              const current = isCurrentSection(pathname, href);
+              return (
+                <SiteLink
+                  key={label}
+                  href={href}
+                  aria-current={current ? "page" : undefined}
+                  className={`relative py-1 text-sm transition-colors hover:text-primary after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-brand-mint after:transition-transform after:duration-300 ${
+                    current
+                      ? "font-semibold text-primary after:scale-x-100"
+                      : "font-medium text-navy-900/80 after:scale-x-0"
+                  }`}
+                >
+                  {label}
+                </SiteLink>
+              );
+            })}
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -151,16 +164,26 @@ export function LandingNav() {
             id="mobile-navigation"
             className="absolute inset-x-0 top-full mt-2 overflow-hidden rounded-lg border border-navy-900/10 bg-white p-2 shadow-2xl md:hidden"
           >
-            {navigation.map(([label, href]) => (
-              <SiteLink
-                key={label}
-                href={href}
-                onClick={() => setMenuOpen(false)}
-                className="flex min-h-12 items-center rounded-md px-4 text-sm font-semibold text-navy-900/85 transition-colors hover:bg-navy-900/5 hover:text-primary"
-              >
-                {label}
-              </SiteLink>
-            ))}
+            {navigation.map(([label, href]) => {
+              const current = isCurrentSection(pathname, href);
+              return (
+                <SiteLink
+                  key={label}
+                  href={href}
+                  onClick={() => setMenuOpen(false)}
+                  aria-current={current ? "page" : undefined}
+                  className={`flex min-h-12 items-center gap-3 rounded-md px-4 text-sm font-semibold transition-colors hover:bg-navy-900/5 hover:text-primary ${
+                    current ? "bg-navy-900/5 text-primary" : "text-navy-900/85"
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`h-1.5 w-1.5 rounded-full ${current ? "bg-brand-mint" : "bg-transparent"}`}
+                  />
+                  {label}
+                </SiteLink>
+              );
+            })}
           </div>
         ) : null}
       </div>
@@ -830,68 +853,6 @@ function Highlights() {
   );
 }
 
-function Programs() {
-  const cards = [
-    [images.news1, "Community", "Opening a new community support hub", "/news#community-hub"],
-    [images.news2, "Education", "Expanding access to digital learning", "/news#digital-divide"],
-    [
-      images.news3,
-      "Volunteer",
-      "Applications open for our volunteer program",
-      "/news#volunteer-program",
-    ],
-  ];
-  return (
-    <section className="bg-surface-muted py-24 md:py-32">
-      <div className="mx-auto max-w-max-width px-6">
-        <div className="grid gap-10 lg:grid-cols-2">
-          <div>
-            <SectionLabel>UPCOMING PROGRAMS</SectionLabel>
-            <h2 className="max-w-xl font-display text-h1 text-navy-900">
-              Join us in creating change that matters
-            </h2>
-          </div>
-          <div className="max-w-xl lg:justify-self-end">
-            <p className="text-body text-on-surface-variant">
-              Connect, contribute, and participate in community outreach and fundraising programs.
-            </p>
-            <div className="mt-6">
-              <ActionLink href="/get-involved">View Opportunities</ActionLink>
-            </div>
-          </div>
-        </div>
-        <div className="mt-14 grid gap-6 md:grid-cols-3">
-          {cards.map(([image, category, title, href]) => (
-            <article key={title} className="overflow-hidden rounded-lg bg-white p-2 shadow-sm">
-              <ResponsiveImage
-                src={image}
-                alt=""
-                width={800}
-                height={600}
-                sizes="(min-width: 768px) 33vw, 100vw"
-                fit="cover"
-                className="aspect-[4/3] w-full rounded-md object-cover"
-              />
-              <div className="p-5">
-                <div className="flex items-center gap-2 text-sm text-on-surface-variant">
-                  <Icon name="location_city" className="text-[18px]" /> {category}
-                </div>
-                <h3 className="mt-4 min-h-[58px] font-display text-lg text-navy-900">{title}</h3>
-                <SiteLink
-                  href={href}
-                  className="mt-5 flex items-center justify-between border-t border-border pt-4 text-sm font-semibold text-navy-900"
-                >
-                  Read more <Icon name="arrow_outward" />
-                </SiteLink>
-              </div>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function DonationSection() {
   const [amount, setAmount] = useState(50);
   const amounts = [10, 25, 50, 100, 250, 500];
@@ -991,7 +952,7 @@ function FaqSection() {
     ],
     [
       "How do I receive updates?",
-      "Follow our News page for stories, milestones, and upcoming opportunities.",
+      "Follow our News page, where every outreach is posted with the photographs from the day, or join our newsletter below.",
     ],
   ];
   const [open, setOpen] = useState(0);
@@ -1105,22 +1066,29 @@ function TestimonialBand() {
   );
 }
 
+/**
+ * The three most recent outreaches. The home page is prerendered at deploy time,
+ * so these are fetched in the browser instead — an outreach published in /admin
+ * shows up here without a deploy. Until they arrive, or if they cannot be read,
+ * the section stays out of the page rather than showing anything invented.
+ */
 function Stories() {
-  const stories = [
-    [
-      images.news1,
-      "October 24, 2024",
-      "Opening the New Community Hub in Kumasi",
-      "/news#community-hub",
-    ],
-    [images.news2, "October 12, 2024", "Bridging the Digital Divide", "/news#digital-divide"],
-    [
-      images.news3,
-      "September 28, 2024",
-      "Volunteer Program Applications Open",
-      "/news#volunteer-program",
-    ],
-  ];
+  const [stories, setStories] = useState<Project[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    loadProjects()
+      .then((projects) => {
+        if (active) setStories(projects.slice(0, 3));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (stories.length === 0) return null;
+
   return (
     <section className="bg-white py-24 md:py-32">
       <div className="mx-auto max-w-max-width px-6">
@@ -1133,7 +1101,7 @@ function Stories() {
           </div>
           <div className="max-w-xl lg:justify-self-end">
             <p className="text-body text-on-surface-variant">
-              Stay informed with community initiatives, milestones, and opportunities.
+              Our most recent outreaches, with the photographs taken on the day.
             </p>
             <div className="mt-6">
               <ActionLink href="/news">View All Stories</ActionLink>
@@ -1141,14 +1109,14 @@ function Stories() {
           </div>
         </div>
         <div className="mt-14 grid gap-6 md:grid-cols-3">
-          {stories.map(([image, date, title, href]) => (
+          {stories.map(({ slug, heroImage, date, title }) => (
             <SiteLink
-              key={title}
-              href={href}
+              key={slug}
+              href={`/projects/${slug}`}
               className="group relative aspect-[4/5] overflow-hidden rounded-lg"
             >
               <ResponsiveImage
-                src={image}
+                src={heroImage}
                 alt=""
                 width={800}
                 height={1000}
@@ -1271,7 +1239,6 @@ export function ReferenceLandingPage() {
         <StoryBand />
         <CauseGallery />
         <Highlights />
-        <Programs />
         <DonationSection />
         <FaqSection />
         <TestimonialBand />

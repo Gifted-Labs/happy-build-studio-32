@@ -3,6 +3,7 @@ import { ActionBand, InfoGrid, PageShell, siteImages } from "../components/site/
 import { Icon } from "../components/landing/motion";
 import { SectionLabel } from "../components/landing/reference-layout";
 import { ContactForm } from "../components/forms/contact-form";
+import { SocialBadge, socialLinks } from "../components/site/social-links";
 
 export const Route = createFileRoute("/contact")({ component: ContactPage });
 
@@ -77,6 +78,22 @@ function ContactPage() {
                   <span className="block text-xs text-white/65">WhatsApp</span>
                 </span>
               </a>
+              {socialLinks.map(({ platform, handle, href }) => (
+                <a
+                  key={platform}
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  aria-label={`Follow us on ${platform}: ${handle}`}
+                  className="flex min-h-14 items-center gap-4 border-b border-white/15 pb-3 hover:text-brand-mint"
+                >
+                  <SocialBadge platform={platform} />
+                  <span>
+                    {handle}
+                    <span className="block text-xs text-white/65">{platform}</span>
+                  </span>
+                </a>
+              ))}
               <div className="flex min-h-14 items-center gap-4">
                 <span className="grid h-10 w-10 place-items-center rounded-full bg-brand-mint text-ink-900">
                   <Icon name="location_on" className="text-[19px]" />

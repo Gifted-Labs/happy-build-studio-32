@@ -7,6 +7,7 @@ import { VideoPlayer } from "../site/video-player";
 import { NewsletterForm } from "../forms/newsletter-form";
 import { videos, type MediaKey } from "../../lib/media";
 import { loadProjects, type Project } from "../../lib/content";
+import { SocialBadge, socialLinks } from "../site/social-links";
 
 /**
  * Named slots this layout uses, resolved against the manifest in lib/media.ts.
@@ -1209,13 +1210,17 @@ export function LandingFooter() {
           </SiteLink>
           <div className="flex items-center gap-4">
             <span className="font-semibold text-white">Follow our work</span>
-            {["public", "share", "mail"].map((icon) => (
-              <span
-                key={icon}
-                className="grid h-9 w-9 place-items-center rounded-full border border-white/20"
+            {socialLinks.map(({ platform, href }) => (
+              <a
+                key={platform}
+                href={href}
+                target="_blank"
+                rel="noreferrer noopener"
+                aria-label={`Life Story Foundation on ${platform}`}
+                className="transition-transform hover:-translate-y-0.5"
               >
-                <Icon name={icon} className="text-[17px]" />
-              </span>
+                <SocialBadge platform={platform} className="h-9 w-9" />
+              </a>
             ))}
           </div>
         </div>

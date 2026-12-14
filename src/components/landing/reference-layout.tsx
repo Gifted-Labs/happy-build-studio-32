@@ -853,11 +853,102 @@ function Highlights() {
   );
 }
 
-function DonationSection() {
+/**
+ * Maps a flat 300x650 screen onto the tilted screen of public/donate/phone-frame.png
+ * (686x830). Worked out from the screen's corners in that image, with a little bleed
+ * so the edges tuck under the bezel. Recalculate if the mockup changes.
+ */
+const PHONE_SCREEN_TRANSFORM =
+  "matrix3d(0.877784,-0.0939014,0,-0.000138938,-0.235588,1.04453,0,-7.23294e-05,0,0,1,0,250.914,53.5165,0,1)";
+
+function DonationPhone() {
   const [amount, setAmount] = useState(50);
   const amounts = [10, 25, 50, 100, 250, 500];
+  const valid = Number.isFinite(amount) && amount > 0;
+
   return (
-    <section className="bg-navy-900 py-24 text-white md:py-32">
+    <div className="relative mx-auto h-[415px] w-[343px] sm:h-[581px] sm:w-[480px]">
+      <div className="absolute left-1/2 top-1/2 h-3/4 w-3/4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-mint/25 blur-3xl" />
+      <div className="absolute left-0 top-0 h-[830px] w-[686px] origin-top-left scale-50 sm:scale-[0.7]">
+        <div
+          className="absolute left-0 top-0 flex h-[650px] w-[300px] origin-top-left flex-col bg-surface-page px-5 pb-7 pt-14 text-ink-900"
+          style={{ transform: PHONE_SCREEN_TRANSFORM }}
+        >
+          <div className="flex items-center gap-3">
+            <img
+              src="/life-story-bird-navy.png"
+              alt=""
+              width="895"
+              height="990"
+              className="h-9 w-auto"
+            />
+            <div>
+              <div className="text-xs text-on-surface-variant">Give to</div>
+              <div className="font-display text-sm text-navy-900">Life Story Foundation</div>
+            </div>
+          </div>
+          <div className="mt-5 rounded-xl bg-navy-900 p-5 text-white">
+            <div className="text-xs text-white/65">You are giving</div>
+            <div className="mt-1 font-display text-4xl">
+              GH₵{valid ? amount.toLocaleString("en-GH") : "0"}
+            </div>
+            <div className="mt-2 flex items-center gap-1.5 text-xs text-brand-mint">
+              <Icon name="favorite" filled className="text-[14px]" /> to Life Story Limited
+            </div>
+          </div>
+          <div className="mt-5 grid grid-cols-3 gap-2">
+            {amounts.map((value) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setAmount(value)}
+                aria-pressed={amount === value}
+                className={`h-11 rounded-lg text-sm font-semibold transition-colors ${amount === value ? "bg-brand-mint text-ink-900" : "bg-white text-navy-900 shadow-sm"}`}
+              >
+                {value}
+              </button>
+            ))}
+          </div>
+          <label className="mt-3 flex h-11 items-center gap-2 rounded-lg bg-white px-3 text-sm shadow-sm">
+            <span className="text-on-surface-variant">Other</span>
+            <input
+              type="number"
+              min="1"
+              inputMode="numeric"
+              value={valid ? amount : ""}
+              onChange={(event) => setAmount(Number(event.target.value))}
+              aria-label="Custom donation amount in cedis"
+              className="min-w-0 flex-1 bg-transparent text-right font-semibold text-navy-900 outline-none"
+            />
+          </label>
+          <SiteLink
+            href={valid ? `/donate?amount=${amount}` : "/donate"}
+            className="mt-auto flex h-12 items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-white transition-colors hover:bg-navy-800"
+          >
+            Give {valid ? `GH₵${amount.toLocaleString("en-GH")}` : "now"}
+            <Icon name="arrow_forward" className="text-[18px]" />
+          </SiteLink>
+          <div className="mt-4 flex items-center justify-center gap-3 text-[11px] text-on-surface-variant">
+            Pay by
+            <img src="/payments/mtn-momo.png" alt="MTN MoMo" className="h-5 w-auto" />
+            <img src="/payments/zenith-bank.png" alt="Zenith Bank" className="h-5 w-auto" />
+          </div>
+        </div>
+        <img
+          src="/donate/phone-frame.png"
+          alt=""
+          width="686"
+          height="830"
+          className="pointer-events-none absolute inset-0 h-full w-full select-none"
+        />
+      </div>
+    </div>
+  );
+}
+
+function DonationSection() {
+  return (
+    <section className="overflow-hidden bg-navy-900 py-24 text-white md:py-32">
       <div className="mx-auto grid max-w-max-width items-center gap-16 px-6 lg:grid-cols-2">
         <div>
           <SectionLabel dark>MAKE A DONATION</SectionLabel>
@@ -867,66 +958,27 @@ function DonationSection() {
           </p>
           <div className="mt-14 flex gap-4">
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand-mint text-ink-900">
-              <Icon name="volunteer_activism" />
+              <Icon name="smartphone" />
             </span>
             <div>
-              <h3 className="font-display text-lg">Secure and simple giving</h3>
+              <h3 className="font-display text-lg">Give in a few taps</h3>
               <p className="mt-2 max-w-md text-sm leading-6 text-white/65">
-                Choose an amount and continue to our donation team for the available secure payment
-                options.
+                Pick an amount on the phone, then send it by MTN MoMo or bank transfer. The
+                foundation&apos;s account details are on the next page.
               </p>
             </div>
           </div>
           <div className="mt-12 flex flex-wrap gap-6 border-t border-white/15 pt-6 text-sm text-white/65">
             <span className="flex items-center gap-2">
-              <Icon name="check_circle" filled className="text-brand-mint" /> Confirmation support
+              <Icon name="check_circle" filled className="text-brand-mint" /> Straight to the
+              foundation&apos;s account
             </span>
             <span className="flex items-center gap-2">
-              <Icon name="check_circle" filled className="text-brand-mint" /> Responsible
-              stewardship
+              <Icon name="check_circle" filled className="text-brand-mint" /> Every gift confirmed
             </span>
           </div>
         </div>
-        <div className="overflow-hidden rounded-lg bg-white text-ink-900 shadow-2xl">
-          <h3 className="border-b border-border px-7 py-5 text-center font-display text-lg">
-            How much would you like to donate?
-          </h3>
-          <div className="p-7">
-            <p className="mb-6 text-sm text-on-surface-variant">
-              All donations directly support Life Story Foundation programs.
-            </p>
-            <label className="mb-3 block text-sm font-semibold">Donation amount</label>
-            <div className="grid grid-cols-3 gap-3">
-              {amounts.map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => setAmount(value)}
-                  className={`h-12 rounded-md text-sm font-semibold ${amount === value ? "bg-brand-mint text-ink-900" : "bg-surface-muted text-navy-900"}`}
-                >
-                  GHS {value}
-                </button>
-              ))}
-            </div>
-            <input
-              type="number"
-              min="1"
-              value={amount}
-              onChange={(event) => setAmount(Number(event.target.value))}
-              aria-label="Custom donation amount"
-              className="mt-4 h-12 w-full rounded-md border border-input px-4 text-center outline-none focus:border-primary focus:ring-4 focus:ring-primary/10"
-            />
-            <SiteLink
-              href={`/donate?amount=${amount}`}
-              className="mt-6 block rounded-md bg-primary px-6 py-4 text-center font-semibold text-white"
-            >
-              Donate now
-            </SiteLink>
-            <div className="mt-4 flex items-center justify-center gap-2 text-xs text-on-surface-variant">
-              <Icon name="lock" className="text-[15px]" /> Secure donation enquiry
-            </div>
-          </div>
-        </div>
+        <DonationPhone />
       </div>
     </section>
   );

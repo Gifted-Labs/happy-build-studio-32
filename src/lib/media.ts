@@ -249,7 +249,7 @@ export const videos = {
     poster: "videos/krofrom-christmas-outreach.jpg",
     width: 720,
     height: 1280,
-    title: "Words shared with the Krofrom community on Christmas Day",
+    title: "Words shared with the Krofrom community during the Christmas season",
     duration: "5:57",
   },
   "krofrom-sharing": {

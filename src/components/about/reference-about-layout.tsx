@@ -158,7 +158,7 @@ function FounderSection() {
         <div>
           <SectionLabel>MEET OUR FOUNDER</SectionLabel>
           <h2 className="max-w-xl font-display text-h1 text-navy-900">
-            Business leadership with a heart for people
+            A Visionary Leader with a Heart for Humanity
           </h2>
           <div className="mt-5 space-y-4 text-body text-on-surface-variant">
             <p>

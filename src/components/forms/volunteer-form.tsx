@@ -66,7 +66,7 @@ export function VolunteerForm() {
         {state.status === "success" ? (
           <SubmissionSuccess
             title="Thank you for stepping forward"
-            body="We have your details and have emailed you a confirmation. Our team will be in touch about opportunities that fit."
+            body="We have received your details, and a member of our team will reach out to you shortly to talk through how you would like to help and answer any questions you have. A confirmation is on its way to your inbox."
             reference={state.reference}
             onReset={reset}
           />

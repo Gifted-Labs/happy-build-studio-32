@@ -83,20 +83,20 @@ export async function sendNotification(submission: Submission, reference: string
 
 const ACKNOWLEDGEMENTS: Record<Submission["kind"], { subject: string; body: string }> = {
   contact: {
-    subject: "We received your message",
-    body: "Thank you for contacting the Life Story Foundation. We have your message and someone from our team will reply as soon as they can.",
+    subject: "Thank you for reaching out to Life Story Foundation",
+    body: "Thank you for getting in touch with the Life Story Charitable Foundation. We have received your message, and a member of our team will reach out to you shortly to assist you with any information you need.",
   },
   "donation-enquiry": {
-    subject: "Thank you for your donation enquiry",
-    body: "Thank you for offering to support our work. Our team will be in touch shortly with the ways you can complete your contribution.",
+    subject: "Thank you for choosing to support Life Story Foundation",
+    body: "Thank you for your kindness in choosing to support the Life Story Charitable Foundation. We have received your enquiry, and a member of our team will reach out to you shortly to assist you with anything you need to complete your gift.",
   },
   newsletter: {
     subject: "You are on the list",
     body: "Thank you for subscribing. You will now receive project milestones, community stories, and opportunities to get involved.",
   },
   volunteer: {
-    subject: "Thank you for your interest in volunteering",
-    body: "Thank you for offering your time and skills. Our team will review your interest and follow up with current opportunities that fit.",
+    subject: "Thank you for offering to stand with Life Story Foundation",
+    body: "Thank you for offering your time and skills to the Life Story Charitable Foundation. We have received your details, and a member of our team will reach out to you shortly to talk through how you would like to help and to answer any questions you have.",
   },
 };
 
@@ -110,7 +110,13 @@ export async function sendAcknowledgement(
   await send({
     to: submission.email,
     subject,
-    text: `${body}\n\nYour reference is ${reference}.\n\n— Life Story Foundation`,
+    text: [
+      "name" in submission ? `Dear ${submission.name},` : "Hello,",
+      body,
+      `Your reference is ${reference}. Please quote it if you contact us before then.`,
+      "If your matter is urgent, you can reply to this email or reach us on WhatsApp at +233 54 576 5993.",
+      "Warm regards,\nThe Life Story Foundation Team\nGive Today, Make a Better Tomorrow!",
+    ].join("\n\n"),
     replyTo: bindings.NOTIFY_EMAIL,
   });
 }

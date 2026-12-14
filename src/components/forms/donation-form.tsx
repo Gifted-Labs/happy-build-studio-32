@@ -39,7 +39,7 @@ export function DonationForm({ defaultAmount }: { defaultAmount?: number }) {
       <SubmissionSuccess
         variant="dark"
         title="Enquiry received"
-        body="Thank you for offering your support. We have emailed you a confirmation, and our team will follow up with the ways you can complete your contribution."
+        body="Thank you for your kindness. A member of our team will reach out to you shortly to assist you with anything you need to complete your gift. A confirmation is on its way to your inbox."
         reference={state.reference}
         onReset={reset}
       />

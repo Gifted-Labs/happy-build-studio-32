@@ -855,11 +855,12 @@ function Highlights() {
 
 /**
  * Maps a flat 300x650 screen onto the tilted screen of public/donate/phone-frame.png
- * (686x830). Worked out from the screen's corners in that image, with a little bleed
- * so the edges tuck under the bezel. Recalculate if the mockup changes.
+ * (686x830): a best-fit 2D slant of the screen's corners in that image, with a little
+ * bleed so the edges tuck under the bezel. Deliberately 2D: a matrix3d perspective
+ * fits more exactly, but GPU-rendered Chrome then skips painting the text until a
+ * hover forces a repaint. Recalculate if the mockup changes.
  */
-const PHONE_SCREEN_TRANSFORM =
-  "matrix3d(0.877784,-0.0939014,0,-0.000138938,-0.235588,1.04453,0,-7.23294e-05,0,0,1,0,250.914,53.5165,0,1)";
+const PHONE_SCREEN_TRANSFORM = "matrix(0.9656,-0.03804,-0.22205,1.12421,248.92,45.69)";
 
 function DonationPhone() {
   const [amount, setAmount] = useState(50);
@@ -871,7 +872,7 @@ function DonationPhone() {
       <div className="absolute left-1/2 top-1/2 h-3/4 w-3/4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-mint/25 blur-3xl" />
       <div className="absolute left-0 top-0 h-[830px] w-[686px] origin-top-left scale-50 sm:scale-[0.7]">
         <div
-          className="absolute left-0 top-0 flex h-[650px] w-[300px] origin-top-left flex-col bg-surface-page px-5 pb-7 pt-14 text-ink-900"
+          className="absolute left-0 top-0 flex h-[650px] w-[300px] origin-top-left flex-col overflow-hidden rounded-[34px] bg-surface-page px-5 pb-7 pt-14 text-ink-900"
           style={{ transform: PHONE_SCREEN_TRANSFORM }}
         >
           <div className="flex items-center gap-3">

@@ -6,22 +6,10 @@ import { ResponsiveImage } from "../site/responsive-image";
 import { SiteLink } from "../site/site-link";
 import type { MediaKey } from "../../lib/media";
 
-const team: Array<{ name: string; role: string; image: MediaKey }> = [
-  {
-    name: "Daniel Kwarteng",
-    role: "Volunteer Coordinator",
-    image: "team1",
-  },
-  {
-    name: "Ama Owusu",
-    role: "Programs and Operations",
-    image: "team2",
-  },
-  {
-    name: "Efua Mensah",
-    role: "Community Outreach Manager",
-    image: "team3",
-  },
+const team: Array<{ name: string; role?: string; image: MediaKey }> = [
+  { name: "Daakye Bright", image: "team1" },
+  { name: "Afriyie Ransford", image: "team2" },
+  { name: "Divine Aboagye", role: "CEO", image: "founder" },
 ];
 
 function AboutHero() {
@@ -533,7 +521,7 @@ function TeamSection() {
       <div className="mx-auto max-w-max-width px-6">
         <div className="grid gap-10 lg:grid-cols-2">
           <div>
-            <SectionLabel>MEET OUR VOLUNTEERS</SectionLabel>
+            <SectionLabel>MEET OUR TEAM</SectionLabel>
             <h2 className="max-w-xl font-display text-h1 text-navy-900">
               Working together to build a better future
             </h2>
@@ -566,7 +554,7 @@ function TeamSection() {
               <div className="absolute inset-0 bg-gradient-to-t from-navy-900 via-transparent to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-6 text-white">
                 <h3 className="font-display text-xl">{member.name}</h3>
-                <p className="mt-2 text-sm text-white/75">{member.role}</p>
+                {member.role ? <p className="mt-2 text-sm text-white/75">{member.role}</p> : null}
               </div>
             </article>
           ))}

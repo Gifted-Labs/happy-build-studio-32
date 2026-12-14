@@ -70,6 +70,7 @@ export const media = {
   team1: slot("team/01.jpg", stock.portrait),
   team2: slot("team/02.jpg", stock.community),
   team3: slot("team/03.jpg", stock.about),
+  founder: slot("team/founder.jpg", stock.portrait),
 
   // Social sharing card, 1200x630.
   og: slot("site/og.jpg", stock.hero),

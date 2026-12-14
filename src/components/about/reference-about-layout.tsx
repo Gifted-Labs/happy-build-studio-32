@@ -147,6 +147,69 @@ function FoundationStory() {
   );
 }
 
+function FounderSection() {
+  return (
+    <section id="founder" className="scroll-mt-24 bg-white py-24 md:py-32">
+      <div className="mx-auto grid max-w-max-width items-center gap-16 px-6 lg:grid-cols-[5fr_7fr]">
+        <figure className="relative mx-auto w-full max-w-[440px]">
+          <div className="absolute -bottom-4 -left-4 h-[70%] w-[70%] rounded-lg bg-brand-mint/30" />
+          <ResponsiveImage
+            src="founder"
+            alt="Mr. Aboagye Divine, founder of Life Story Charitable Foundation"
+            width={645}
+            height={860}
+            sizes="(min-width: 1024px) 440px, 92vw"
+            fit="cover"
+            className="relative aspect-[3/4] w-full rounded-lg object-cover shadow-xl"
+          />
+          <figcaption className="absolute -right-2 bottom-8 rounded-lg bg-navy-900 px-5 py-4 text-white shadow-xl sm:-right-6">
+            <span className="block font-display text-lg">Mr. Aboagye Divine</span>
+            <span className="text-sm text-white/70">Founder</span>
+          </figcaption>
+        </figure>
+        <div>
+          <SectionLabel>MEET OUR FOUNDER</SectionLabel>
+          <h2 className="max-w-xl font-display text-h1 text-navy-900">
+            Business leadership with a heart for people
+          </h2>
+          <div className="mt-5 space-y-4 text-body text-on-surface-variant">
+            <p>
+              Mr. Aboagye Divine, from Kumasi in the Ashanti Region of Ghana, is a businessman and
+              entrepreneur whose vision extends beyond commercial success to include humanitarian
+              service, community development and making a positive difference in society.
+            </p>
+            <p>
+              As Chief Executive Officer of Life Story Company Limited and Founder of Life Story
+              Charitable Foundation, he connects business leadership with social responsibility. His
+              vision rests on the belief that success becomes more valuable when it creates
+              opportunities, transforms lives and gives hope to people who need support.
+            </p>
+            <p>
+              Through his business leadership and charitable vision, he seeks to encourage a culture
+              of compassion, generosity, empowerment and responsibility towards humanity.
+            </p>
+          </div>
+          <blockquote className="mt-8 rounded-lg border-l-4 border-brand-mint bg-surface-page p-6">
+            <Icon name="format_quote" filled className="text-[28px] text-primary" />
+            <p className="mt-2 font-display text-lg leading-8 text-navy-900">
+              A successful life is not defined only by what we achieve for ourselves, but by what we
+              contribute to the lives of others. Every life has a story, every person deserves hope,
+              and every act of kindness has the power to create a better tomorrow.
+            </p>
+            <cite className="mt-4 block text-sm font-semibold not-italic text-on-surface-variant">
+              Mr. Aboagye Divine
+            </cite>
+          </blockquote>
+          <div className="mt-8 flex flex-wrap items-center gap-6">
+            <ActionLink href="/donate">Give Today</ActionLink>
+            <span className="font-semibold text-primary">#GiveTodayMakeABetterTomorrow</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function PurposeCards() {
   const purposes = [
     {
@@ -645,6 +708,7 @@ export function ReferenceAboutPage() {
       <main>
         <AboutHero />
         <FoundationStory />
+        <FounderSection />
         <PurposeCards />
         <ImpactSection />
         <ImpactHighlights />

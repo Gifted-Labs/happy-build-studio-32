@@ -76,42 +76,42 @@ function FoundationStory() {
         <div>
           <SectionLabel>ABOUT US</SectionLabel>
           <h2 className="max-w-xl font-display text-h1 text-navy-900">
-            Helping people write a new life story
+            Transforming Lives. Restoring Hope. Creating a Better Tomorrow.
           </h2>
-          <p className="mt-5 max-w-xl text-body text-on-surface-variant">
-            Life Story Foundation was established in 2019 under the visionary leadership of Mr.
-            Aboagye Divine, founder and CEO of Life Story Group, Ghana. With a deep commitment to
-            enhancing the lives of individuals in need and orphans, he began this charitable
-            organization to provide vital resources, education, and steadfast support to vulnerable
-            populations.
-          </p>
-          <div className="mt-8 overflow-hidden rounded-lg bg-white px-6 shadow-sm">
-            {[
-              [
-                "diversity_3",
-                "Serving people in need and orphans",
-                "We work with vulnerable populations, helping them recognise their own potential and navigate their paths to success.",
-              ],
-              [
-                "trending_up",
-                "Immediate needs and lasting resilience",
-                "Our programs are designed not only to meet immediate needs but to foster long-term self-sufficiency and resilience.",
-              ],
-            ].map(([icon, title, body], index) => (
-              <div
-                key={title}
-                className={`flex gap-4 py-6 ${index ? "border-t border-border" : ""}`}
-              >
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary text-white">
-                  <Icon name={icon} className="text-[20px]" />
-                </span>
-                <div>
-                  <h3 className="font-display text-lg text-navy-900">{title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-on-surface-variant">{body}</p>
-                </div>
-              </div>
-            ))}
+          <div className="mt-5 max-w-xl space-y-4 text-body text-on-surface-variant">
+            <p>
+              Life Story Charitable Foundation is a charitable organisation established in 2019 by
+              Mr. Aboagye Divine, a Ghanaian entrepreneur from Kumasi, Ghana, and the founder of
+              Life Story Business Group.
+            </p>
+            <p>
+              Founded on the belief that every human life has value, every person deserves dignity,
+              and every individual has a story worth making better, the Foundation was born out of a
+              deep commitment to compassion, humanity, service, and community development.
+            </p>
+            <p>
+              We recognise that behind every struggling family, every child in need, every
+              vulnerable mother, and every individual facing social challenges is a human story
+              deserving of attention, kindness, and support. It is this understanding that inspires
+              our work and strengthens our determination to reach people whose circumstances often
+              make them overlooked or forgotten.
+            </p>
+            <p>
+              At Life Story Charitable Foundation, our mission extends beyond charitable donations.
+              We are passionate about creating meaningful change, empowering vulnerable individuals,
+              supporting disadvantaged communities, and providing opportunities that can transform
+              lives and inspire hope for a better future.
+            </p>
+            <p>
+              Through community outreach programmes, educational support, healthcare assistance,
+              youth empowerment, humanitarian interventions, and social welfare initiatives, we
+              strive to make a lasting difference in the lives of individuals and families across
+              Ghana and beyond.
+            </p>
           </div>
+          <p className="mt-8 max-w-xl border-l-4 border-brand-mint pl-5 font-display text-xl italic leading-8 text-navy-900">
+            Give Today, Make A Better Tomorrow!
+          </p>
           <div className="mt-8 flex flex-wrap items-center gap-6">
             <ActionLink href="/contact">Connect With Us</ActionLink>
             <div className="flex items-center gap-3">

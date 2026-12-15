@@ -62,6 +62,8 @@ function NewsPage() {
       title="What we have been doing"
       intro="Every outreach the Life Story Foundation has carried out, newest first, and recorded as it actually happened."
       image="news-hero"
+      // The faces sit in the upper third of this portrait photograph.
+      imagePosition="object-[center_28%]"
     >
       <section className="bg-white py-24 md:py-32">
         <div className="mx-auto max-w-max-width px-6">

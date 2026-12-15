@@ -22,10 +22,23 @@ type PageShellProps = {
   title: string;
   intro: string;
   image: ImageRef;
+  /**
+   * Which part of the image the hero's wide crop keeps, as a Tailwind
+   * `object-position` class. Centred by default; portrait photographs whose
+   * faces sit above the middle need it raised.
+   */
+  imagePosition?: string;
   children: ReactNode;
 };
 
-export function PageShell({ eyebrow, title, intro, image, children }: PageShellProps) {
+export function PageShell({
+  eyebrow,
+  title,
+  intro,
+  image,
+  imagePosition = "object-center",
+  children,
+}: PageShellProps) {
   return (
     <div className="min-h-screen bg-surface-page font-body text-on-surface antialiased">
       <LandingNav />
@@ -39,7 +52,7 @@ export function PageShell({ eyebrow, title, intro, image, children }: PageShellP
             sizes="100vw"
             priority
             fit="cover"
-            className="absolute inset-0 h-full w-full object-cover"
+            className={`absolute inset-0 h-full w-full object-cover ${imagePosition}`}
           />
           <div className="absolute inset-0 bg-gradient-to-r from-navy-900/90 via-navy-900/55 to-navy-900/5" />
           <MotionReveal className="relative z-10 mx-auto w-full max-w-max-width px-6 motion-enter-up">

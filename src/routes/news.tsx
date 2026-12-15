@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ActionBand, PageShell, SplitFeature, siteImages } from "../components/site/page-shell";
+import { ActionBand, PageShell, SplitFeature } from "../components/site/page-shell";
 import { ResponsiveImage } from "../components/site/responsive-image";
 import { SiteLink } from "../components/site/site-link";
 import { ActionLink, SectionLabel } from "../components/landing/reference-layout";
@@ -61,7 +61,7 @@ function NewsPage() {
       eyebrow="NEWS AND STORIES"
       title="What we have been doing"
       intro="Every outreach the Life Story Foundation has carried out, newest first, and recorded as it actually happened."
-      image={latest?.heroImage ?? siteImages.community}
+      image="news-hero"
     >
       <section className="bg-white py-24 md:py-32">
         <div className="mx-auto max-w-max-width px-6">

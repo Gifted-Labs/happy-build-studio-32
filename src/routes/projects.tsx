@@ -38,6 +38,7 @@ const CATEGORY_ICONS: Record<string, string> = {
   Community: "groups",
   "Children & Welfare": "volunteer_activism",
   "Health & Hygiene": "health_and_safety",
+  "Mothers & Newborns": "child_friendly",
 };
 
 /**

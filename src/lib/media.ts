@@ -60,6 +60,12 @@ export const media = {
   "hero/05": slot("site/hero/05.jpg", stock.community),
   "hero/06": slot("site/hero/06.jpg", stock.education),
 
+  /**
+   * The News page hero. Fixed rather than following the newest outreach, so it
+   * never repeats the Projects page hero; a copy, like the slideshow above.
+   */
+  "news-hero": slot("site/news-hero.jpg", stock.community),
+
   // News stories.
   news1: slot("news/community-hub.jpg", stock.news1),
   news2: slot("news/digital-divide.jpg", stock.news2),
@@ -284,6 +290,38 @@ export const videos = {
     title: "A pupil addressing the class during the Valentine's Day visit",
     duration: "0:12",
   },
+  "komfo-anokye-ward-staff": {
+    src: "videos/komfo-anokye-ward-staff.mp4",
+    poster: "videos/komfo-anokye-ward-staff.jpg",
+    width: 448,
+    height: 848,
+    title: "The team speaking with ward staff at Komfo Anokye Teaching Hospital",
+    duration: "0:14",
+  },
+  "komfo-anokye-nurse-briefing": {
+    src: "videos/komfo-anokye-nurse-briefing.mp4",
+    poster: "videos/komfo-anokye-nurse-briefing.jpg",
+    width: 448,
+    height: 848,
+    title: "A nurse welcoming the team onto the maternity ward",
+    duration: "0:12",
+  },
+  "komfo-anokye-maternity-ward": {
+    src: "videos/komfo-anokye-maternity-ward.mp4",
+    poster: "videos/komfo-anokye-maternity-ward.jpg",
+    width: 448,
+    height: 848,
+    title: "Walking through the maternity ward to meet the mothers",
+    duration: "0:12",
+  },
+  "komfo-anokye-bedside": {
+    src: "videos/komfo-anokye-bedside.mp4",
+    poster: "videos/komfo-anokye-bedside.jpg",
+    width: 448,
+    height: 848,
+    title: "A volunteer sitting with a new mother at her bedside",
+    duration: "0:14",
+  },
 } satisfies Record<string, Video>;
 
 export type VideoKey = keyof typeof videos;
@@ -298,4 +336,10 @@ export const projectVideos: Partial<Record<string, VideoKey[]>> = {
     "krofrom-arrival",
   ],
   "valentines-day-pad-donation-2023": ["valentines-day-celebration", "valentines-day-pupil-speaks"],
+  "komfo-anokye-maternity-bills-2021": [
+    "komfo-anokye-ward-staff",
+    "komfo-anokye-nurse-briefing",
+    "komfo-anokye-maternity-ward",
+    "komfo-anokye-bedside",
+  ],
 };

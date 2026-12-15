@@ -279,7 +279,7 @@ export const videos = {
     poster: "videos/valentines-day-celebration.jpg",
     width: 1920,
     height: 1080,
-    title: "Pupils at Ntoso Basic School celebrating with their sanitary pads",
+    title: "Pupils at Ntonso Basic School celebrating with their sanitary pads",
     duration: "0:09",
   },
   "valentines-day-pupil-speaks": {

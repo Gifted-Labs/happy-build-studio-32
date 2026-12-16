@@ -197,7 +197,7 @@ export const projects: ProjectOutreach[] = [
   },
   {
     slug: "remar-childrens-home",
-    shortTitle: "Remar Children's Home Visit",
+    shortTitle: "Remar Children's Home",
     title: "A Day at Remar Children's Home",
     category: "Children & Welfare",
     date: "September 16, 2020",

@@ -8,6 +8,7 @@ import { NewsletterForm } from "../forms/newsletter-form";
 import { videos, type MediaKey } from "../../lib/media";
 import { loadProjects, type Project } from "../../lib/content";
 import { SocialBadge, socialLinks } from "../site/social-links";
+import { BackToTop } from "../site/back-to-top";
 
 /**
  * Named slots this layout uses, resolved against the manifest in lib/media.ts.
@@ -1195,93 +1196,102 @@ function Stories() {
 
 export function LandingFooter() {
   return (
-    <footer className="bg-navy-900 py-16 text-white/70">
-      <div className="mx-auto max-w-max-width px-6">
-        <div className="flex flex-col justify-between gap-8 border-b border-white/15 pb-10 md:flex-row md:items-center">
-          <SiteLink href="/" className="flex items-center gap-3">
-            <img
-              src="/life-story-bird-white.png"
-              alt=""
-              width="895"
-              height="990"
-              className="h-12 w-auto"
-            />
-            <span className="font-display text-xl uppercase text-white">Life Story Foundation</span>
-          </SiteLink>
-          <div className="flex items-center gap-4">
-            <span className="font-semibold text-white">Follow our work</span>
-            {socialLinks.map(({ platform, href }) => (
-              <a
-                key={platform}
-                href={href}
-                target="_blank"
-                rel="noreferrer noopener"
-                aria-label={`Life Story Foundation on ${platform}`}
-                className="transition-transform hover:-translate-y-0.5"
-              >
-                <SocialBadge platform={platform} className="h-9 w-9" />
-              </a>
-            ))}
+    <>
+      <footer className="bg-navy-900 py-16 text-white/70">
+        <div className="mx-auto max-w-max-width px-6">
+          <div className="flex flex-col justify-between gap-8 border-b border-white/15 pb-10 md:flex-row md:items-center">
+            <SiteLink href="/" className="flex items-center gap-3">
+              <img
+                src="/life-story-bird-white.png"
+                alt=""
+                width="895"
+                height="990"
+                className="h-12 w-auto"
+              />
+              <span className="font-display text-xl uppercase text-white">
+                Life Story Foundation
+              </span>
+            </SiteLink>
+            <div className="flex items-center gap-4">
+              <span className="font-semibold text-white">Follow our work</span>
+              {socialLinks.map(({ platform, href }) => (
+                <a
+                  key={platform}
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  aria-label={`Life Story Foundation on ${platform}`}
+                  className="transition-transform hover:-translate-y-0.5"
+                >
+                  <SocialBadge platform={platform} className="h-9 w-9" />
+                </a>
+              ))}
+            </div>
           </div>
-        </div>
-        <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <h3 className="font-display text-lg text-white">Quick Links</h3>
-            <ul className="mt-5 space-y-3 text-sm">
-              {navigation.map(([label, href]) => (
-                <li key={label}>
-                  <SiteLink href={href} className="hover:text-brand-mint">
-                    {label}
+          <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <h3 className="font-display text-lg text-white">Quick Links</h3>
+              <ul className="mt-5 space-y-3 text-sm">
+                {navigation.map(([label, href]) => (
+                  <li key={label}>
+                    <SiteLink href={href} className="hover:text-brand-mint">
+                      {label}
+                    </SiteLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h3 className="font-display text-lg text-white">Our Projects</h3>
+              <ul className="mt-5 space-y-3 text-sm">
+                <li>
+                  <SiteLink href="/projects#education">Education support</SiteLink>
+                </li>
+                <li>
+                  <SiteLink href="/projects/remar-childrens-home">Children's homes</SiteLink>
+                </li>
+                <li>
+                  <SiteLink href="/projects/krofrom-christmas-outreach">
+                    Community outreach
                   </SiteLink>
                 </li>
-              ))}
-            </ul>
+                <li>
+                  <SiteLink href="/projects#community">Community support</SiteLink>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="font-display text-lg text-white">Get Involved</h3>
+              <ul className="mt-5 space-y-3 text-sm">
+                <li>
+                  <SiteLink href="/get-involved#volunteer">Volunteer</SiteLink>
+                </li>
+                <li>
+                  <SiteLink href="/get-involved#partner">Partner</SiteLink>
+                </li>
+                <li>
+                  <SiteLink href="/get-involved#fundraise">Fundraise</SiteLink>
+                </li>
+                <li>
+                  <SiteLink href="/donate">Monthly giving</SiteLink>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="font-display text-lg text-white">Stay Connected</h3>
+              <p className="mt-5 text-sm leading-6">
+                Receive project updates and community stories.
+              </p>
+              <NewsletterForm />
+            </div>
           </div>
-          <div>
-            <h3 className="font-display text-lg text-white">Our Projects</h3>
-            <ul className="mt-5 space-y-3 text-sm">
-              <li>
-                <SiteLink href="/projects#education">Education support</SiteLink>
-              </li>
-              <li>
-                <SiteLink href="/projects/remar-childrens-home">Children's homes</SiteLink>
-              </li>
-              <li>
-                <SiteLink href="/projects/krofrom-christmas-outreach">Community outreach</SiteLink>
-              </li>
-              <li>
-                <SiteLink href="/projects#community">Community support</SiteLink>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <h3 className="font-display text-lg text-white">Get Involved</h3>
-            <ul className="mt-5 space-y-3 text-sm">
-              <li>
-                <SiteLink href="/get-involved#volunteer">Volunteer</SiteLink>
-              </li>
-              <li>
-                <SiteLink href="/get-involved#partner">Partner</SiteLink>
-              </li>
-              <li>
-                <SiteLink href="/get-involved#fundraise">Fundraise</SiteLink>
-              </li>
-              <li>
-                <SiteLink href="/donate">Monthly giving</SiteLink>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <h3 className="font-display text-lg text-white">Stay Connected</h3>
-            <p className="mt-5 text-sm leading-6">Receive project updates and community stories.</p>
-            <NewsletterForm />
+          <div className="border-t border-white/15 pt-8 text-center text-sm">
+            Copyright {new Date().getFullYear()} Life Story Foundation. All rights reserved.
           </div>
         </div>
-        <div className="border-t border-white/15 pt-8 text-center text-sm">
-          Copyright {new Date().getFullYear()} Life Story Foundation. All rights reserved.
-        </div>
-      </div>
-    </footer>
+      </footer>
+      <BackToTop />
+    </>
   );
 }
 

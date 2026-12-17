@@ -225,7 +225,8 @@
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(1 0 0);
   --border: oklch(0.909 0.0137 226.57);
-  --input: oklch(0.909 0.0137 226.57);
+  /* Field outlines: darker than --border so empty inputs read as inputs. */
+  --input: oklch(0.8 0.025 235);
   --ring: oklch(0.4874 0.1131 240.76);
 
   --surface: oklch(1 0 0);

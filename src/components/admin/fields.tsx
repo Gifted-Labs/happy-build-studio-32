@@ -29,8 +29,8 @@ import { UploadButton } from "./upload";
  * the key is tucked behind the image rather than standing in for it.
  */
 
-const INPUT = "h-10 rounded-lg border-slate-200 bg-white shadow-none focus-visible:ring-primary/30";
-const TEXTAREA = "rounded-lg border-slate-200 bg-white leading-relaxed shadow-none";
+const INPUT = "h-10 rounded-lg border-input bg-white shadow-none focus-visible:ring-primary/30";
+const TEXTAREA = "rounded-lg border-input bg-white leading-relaxed shadow-none";
 
 export function Field({
   label,
@@ -432,7 +432,7 @@ export function GalleryEditor({
                     onChange={(event) => update(index, { alt: event.target.value })}
                     className={cn(
                       TEXTAREA,
-                      "min-h-0 flex-1 resize-none border-transparent bg-slate-50 px-2.5 py-2 text-xs focus-visible:border-slate-200 focus-visible:bg-white",
+                      "min-h-0 flex-1 resize-none border-input bg-slate-50 px-2.5 py-2 text-xs focus-visible:bg-white",
                     )}
                   />
                 </div>

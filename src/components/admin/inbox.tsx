@@ -410,7 +410,7 @@ export function Inbox({
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search name, email, message…"
             aria-label="Search submissions"
-            className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-primary/40 focus:ring-2 focus:ring-primary/15"
+            className="h-10 w-full rounded-lg border border-input bg-white pl-9 pr-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-primary/40 focus:ring-2 focus:ring-primary/15"
           />
         </div>
       </div>

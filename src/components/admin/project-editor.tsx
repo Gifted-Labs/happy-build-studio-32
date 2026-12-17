@@ -510,7 +510,7 @@ function StatusField({ value, onChange }: { value: string; onChange: (value: str
         id="project-status"
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+        className="h-10 w-full rounded-lg border border-input bg-white px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
       >
         {options.map((option) => (
           <option key={option} value={option}>

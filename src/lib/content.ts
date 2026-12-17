@@ -49,7 +49,27 @@ export type Project = {
   faqs: Array<[string, string]>;
   gallery: ProjectPhoto[];
   published: boolean;
+  /** Fundraising target in whole cedis; null when the project asks for no money. */
+  goalAmount: number | null;
+  /** Confirmed by the team from what has arrived — never the sum of pledges. */
+  raisedAmount: number;
+  /** null when the project asks for no volunteers. */
+  volunteersNeeded: number | null;
+  /** Items the project needs donated. */
+  needs: string[];
+  /** Counted from the forms on the project's page; not editable. */
+  support: ProjectSupport;
 };
+
+export type ProjectSupport = { volunteers: number; pledges: number };
+
+/**
+ * Whether a project is still to happen, and so takes contributions. Status is
+ * free text in older rows, so it is compared without regard to case.
+ */
+export function isUpcoming(project: Pick<Project, "status">): boolean {
+  return project.status.trim().toLowerCase() === "upcoming";
+}
 
 export type NewsStory = {
   id: string;

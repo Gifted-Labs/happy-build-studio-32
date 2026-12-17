@@ -9,8 +9,14 @@ import {
   TriangleAlert,
 } from "lucide-react";
 
-import type { SubmissionRow } from "../../lib/admin";
-import { formatWhen, kindLabel, type SubmissionKind } from "../../lib/submissions";
+import { submissionDetails, type SubmissionRow } from "../../lib/admin";
+import {
+  formatWhen,
+  INTEREST_LABELS,
+  kindLabel,
+  type Interest,
+  type SubmissionKind,
+} from "../../lib/submissions";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
 import { Avatar, EmptyState, Panel, TimeAgo } from "./shell";
@@ -80,6 +86,8 @@ function preview(row: SubmissionRow): string {
   if (row.message) return row.message.replace(/\s+/g, " ");
   if (row.kind === "newsletter") return "Signed up for the newsletter";
   if (row.amount) return `Pledge of GH₵${row.amount}`;
+  const items = submissionDetails(row).find(([label]) => label === "Items offered");
+  if (items) return `Items: ${items[1]}`;
   return "No message";
 }
 
@@ -159,12 +167,25 @@ function CopyButton({ value }: { value: string }) {
   );
 }
 
-function Detail({ row, onBack }: { row: SubmissionRow; onBack: () => void }) {
+function Detail({
+  row,
+  projectTitle,
+  onBack,
+}: {
+  row: SubmissionRow;
+  projectTitle?: string;
+  onBack: () => void;
+}) {
   const failed = row.email_status === "failed";
   const facts = [
     ["Received", formatWhen(row.created_at)],
+    row.project_slug ? ["For project", projectTitle ?? row.project_slug] : null,
+    row.phone ? ["Phone", row.phone] : null,
     row.amount ? ["Pledged amount", `GH₵${row.amount}`] : null,
-    row.interest ? ["Interested in", row.interest] : null,
+    row.interest
+      ? ["Interested in", INTEREST_LABELS[row.interest as Interest] ?? row.interest]
+      : null,
+    ...submissionDetails(row),
     ["Country", row.country ?? "—"],
     ["Reference", row.id],
     [
@@ -267,11 +288,14 @@ export function Inbox({
   rows,
   counts,
   initialId,
+  projectTitles = {},
 }: {
   rows: SubmissionRow[];
   counts: { total: number; failed: number; byKind: Record<string, number> };
   /** An enquiry to open straight away, chosen from the overview. */
   initialId?: string;
+  /** Slug → title, so a contribution names the project it is for. */
+  projectTitles?: Record<string, string>;
 }) {
   const [filter, setFilter] = useState<SubmissionKind | "all" | "failed">("all");
   const [query, setQuery] = useState("");
@@ -289,11 +313,20 @@ export function Inbox({
       if (filter === "failed" && row.email_status !== "failed") return false;
       if (filter !== "all" && filter !== "failed" && row.kind !== filter) return false;
       if (!needle) return true;
-      return [row.name, row.email, row.subject, row.message, row.interest]
+      return [
+        row.name,
+        row.email,
+        row.subject,
+        row.message,
+        row.interest,
+        row.phone,
+        row.details,
+        row.project_slug && (projectTitles[row.project_slug] ?? row.project_slug),
+      ]
         .filter(Boolean)
         .some((field) => field!.toLowerCase().includes(needle));
     });
-  }, [rows, filter, query]);
+  }, [rows, filter, query, projectTitles]);
 
   // Keep something open on wide screens when the filter hides the open row.
   useEffect(() => {
@@ -432,7 +465,13 @@ export function Inbox({
 
           <div className={cn("min-h-0 lg:block", reading ? "block" : "hidden")}>
             {selected ? (
-              <Detail row={selected} onBack={() => setReading(false)} />
+              <Detail
+                row={selected}
+                projectTitle={
+                  selected.project_slug ? projectTitles[selected.project_slug] : undefined
+                }
+                onBack={() => setReading(false)}
+              />
             ) : (
               <div className="grid h-full place-items-center p-10 text-center text-sm text-slate-400">
                 Select an enquiry to read it.

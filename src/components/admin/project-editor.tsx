@@ -2,8 +2,9 @@ import { useMemo, useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 
 import { removeProject, saveProject } from "../../lib/admin";
-import type { Project } from "../../lib/content";
+import { isUpcoming, type Project, type ProjectSupport } from "../../lib/content";
 import {
+  Field,
   GalleryEditor,
   ImageField,
   PublishSwitch,
@@ -30,6 +31,7 @@ type Photo = { id: string; src: string; alt: string };
 /** The editor's sections, in page order, for the jump list beside the form. */
 const SECTIONS = [
   { id: "details", label: "Details" },
+  { id: "support", label: "Support needed" },
   { id: "story", label: "Summary & story" },
   { id: "photographs", label: "Photographs" },
   { id: "figures", label: "Impact figures" },
@@ -58,7 +60,19 @@ type ProjectForm = {
   steps: Step[];
   faqs: Faq[];
   gallery: Photo[];
+  /** Whole cedis, as typed; blank means no target. */
+  goalAmount: string;
+  raisedAmount: string;
+  volunteersNeeded: string;
+  /** One item per line. */
+  needs: string;
 };
+
+/**
+ * The statuses the site understands. "Upcoming" is the one that matters: it
+ * turns the page into an appeal, with the support targets and contribution forms.
+ */
+const STATUSES = ["Completed", "Upcoming"];
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -96,12 +110,20 @@ function blank(): ProjectForm {
     steps: [],
     faqs: [],
     gallery: [],
+    goalAmount: "",
+    raisedAmount: "",
+    volunteersNeeded: "",
+    needs: "",
   };
 }
 
-function fromProject(project: Project): ProjectForm {
+function fromProject({ support: _support, ...project }: Project): ProjectForm {
   return {
     ...project,
+    goalAmount: project.goalAmount?.toString() ?? "",
+    raisedAmount: project.raisedAmount ? project.raisedAmount.toString() : "",
+    volunteersNeeded: project.volunteersNeeded?.toString() ?? "",
+    needs: project.needs.join("\n"),
     description: project.description.join("\n\n"),
     faqs: project.faqs.map(([question, answer]) => ({ question, answer })),
     gallery: project.gallery.map((photo) => ({ ...photo })),
@@ -111,10 +133,23 @@ function fromProject(project: Project): ProjectForm {
   };
 }
 
+/** Digits only, so "GH₵ 5,000" saves as 5000; blank (or nothing numeric) is null. */
+function wholeNumber(value: string): number | null {
+  const digits = value.replace(/[^\d]/g, "");
+  return digits ? Number(digits) : null;
+}
+
 /** Drop rows the editor added and left empty rather than failing validation. */
 function toInput(form: ProjectForm) {
   return {
     ...form,
+    goalAmount: wholeNumber(form.goalAmount),
+    raisedAmount: wholeNumber(form.raisedAmount) ?? 0,
+    volunteersNeeded: wholeNumber(form.volunteersNeeded),
+    needs: form.needs
+      .split("\n")
+      .map((item) => item.trim())
+      .filter(Boolean),
     description: form.description
       .split(/\n\s*\n/)
       .map((paragraph) => paragraph.trim())
@@ -282,13 +317,52 @@ export function ProjectEditor({
             onChange={(value) => set("date", value)}
             hint="Shown on the page. Filled in from the date; reword it freely."
           />
+          <StatusField value={form.status} onChange={(value) => set("status", value)} />
+        </div>
+      </EditorSection>
+
+      <EditorSection
+        id="support"
+        title="Support needed"
+        description={
+          isUpcoming(form)
+            ? "What this upcoming project is asking for. Its page shows these targets beside forms to give money or items, or to volunteer."
+            : "Only used while the status is Upcoming. Set the status to Upcoming to take contributions on this project's page."
+        }
+      >
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
           <TextField
-            label="Status"
-            value={form.status}
-            onChange={(value) => set("status", value)}
-            placeholder="Completed"
+            label="Fundraising goal (GH₵)"
+            value={form.goalAmount}
+            onChange={(value) => set("goalAmount", value)}
+            placeholder="5000"
+            hint="Leave blank if the project is not raising money."
+          />
+          <TextField
+            label="Raised so far (GH₵)"
+            value={form.raisedAmount}
+            onChange={(value) => set("raisedAmount", value)}
+            placeholder="0"
+            hint="Money that has actually arrived. Pledges on the site are not added automatically."
+          />
+          <TextField
+            label="Volunteers needed"
+            value={form.volunteersNeeded}
+            onChange={(value) => set("volunteersNeeded", value)}
+            placeholder="15"
+            hint="Leave blank if the project is not asking for volunteers."
+          />
+          <TextAreaField
+            label="Items needed"
+            value={form.needs}
+            onChange={(value) => set("needs", value)}
+            rows={5}
+            placeholder={"Exercise books\nSanitary pads\nBags of rice"}
+            hint="One item per line. Shown as a list on the page, beside a form to donate items."
+            className="md:col-span-3"
           />
         </div>
+        {project && isUpcoming(project) ? <SupportCounts support={project.support} /> : null}
       </EditorSection>
 
       <EditorSection
@@ -419,5 +493,48 @@ export function ProjectEditor({
         />
       </EditorSection>
     </EditorFrame>
+  );
+}
+
+function StatusField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  // An older row may carry a status outside the list; keep it selectable rather
+  // than silently rewriting it the moment the editor opens.
+  const options = STATUSES.includes(value) || !value ? STATUSES : [...STATUSES, value];
+  return (
+    <Field
+      label="Status"
+      htmlFor="project-status"
+      hint="Upcoming projects are listed as appeals and take donations and volunteers."
+    >
+      <select
+        id="project-status"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+      >
+        {options.map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
+      </select>
+    </Field>
+  );
+}
+
+/** What has come in through the project's page so far, for the team's reference. */
+function SupportCounts({ support }: { support: ProjectSupport }) {
+  return (
+    <p className="mt-6 rounded-lg bg-slate-50 px-4 py-3 text-[13px] text-slate-600">
+      Through this project's page so far:{" "}
+      <strong className="font-semibold text-slate-800">
+        {support.volunteers} volunteer {support.volunteers === 1 ? "sign-up" : "sign-ups"}
+      </strong>{" "}
+      and{" "}
+      <strong className="font-semibold text-slate-800">
+        {support.pledges} {support.pledges === 1 ? "pledge" : "pledges"}
+      </strong>
+      . Each one is in Submissions, marked with this project.
+    </p>
   );
 }

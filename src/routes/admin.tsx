@@ -14,6 +14,7 @@ import {
   Plus,
   ShieldAlert,
   TriangleAlert,
+  Users,
 } from "lucide-react";
 
 import { Inbox, KindBadge, SubmissionAvatar } from "../components/admin/inbox";
@@ -33,7 +34,7 @@ import { Button } from "../components/ui/button";
 import { kindLabel, type SubmissionKind } from "../lib/submissions";
 import { loadAdmin, type AdminData } from "../lib/admin";
 import { thumbnail, useHydrated } from "../lib/admin-format";
-import type { NewsStory, Project } from "../lib/content";
+import { isUpcoming, type NewsStory, type Project } from "../lib/content";
 
 /**
  * The foundation's admin area: the submission inbox, and the editor for the
@@ -146,15 +147,20 @@ function projectCard(project: Project, onEdit: () => void) {
     <ContentCard
       key={project.slug}
       image={project.heroImage}
-      eyebrow={project.category}
+      eyebrow={isUpcoming(project) ? `Upcoming · ${project.category}` : project.category}
       title={project.shortTitle}
       meta={[
         { icon: CalendarDays, text: project.date },
         { icon: MapPin, text: project.location },
-        {
-          icon: Images,
-          text: `${project.gallery.length} photograph${project.gallery.length === 1 ? "" : "s"}`,
-        },
+        isUpcoming(project)
+          ? {
+              icon: Users,
+              text: `${project.support.volunteers} volunteers · ${project.support.pledges} pledges`,
+            }
+          : {
+              icon: Images,
+              text: `${project.gallery.length} photograph${project.gallery.length === 1 ? "" : "s"}`,
+            },
       ]}
       published={project.published}
       href={project.published ? `/projects/${project.slug}` : undefined}
@@ -578,6 +584,7 @@ function AdminPage() {
           rows={submissions}
           counts={counts}
           initialId={openSubmission}
+          projectTitles={Object.fromEntries(projects.map((p) => [p.slug, p.shortTitle]))}
         />
       ) : null}
 

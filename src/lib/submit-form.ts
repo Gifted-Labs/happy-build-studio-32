@@ -30,15 +30,34 @@ function requestMeta(): Meta {
   }
 }
 
+/**
+ * Everything particular to one form, folded into the `details` column. A donation
+ * of items keeps what is offered here rather than in a column of its own: it is
+ * read by a person, never queried.
+ */
+function detailsOf(submission: Submission): Record<string, string> | null {
+  const details: Record<string, string> = {
+    ...("details" in submission ? submission.details : {}),
+  };
+  if (submission.kind === "donation-enquiry") {
+    details["Gift"] = submission.giftType === "items" ? "Items" : "Cash";
+    if (submission.items) details["Items offered"] = submission.items;
+  }
+  return Object.keys(details).length > 0 ? details : null;
+}
+
 async function persist(submission: Submission, reference: string, meta: Meta): Promise<boolean> {
   const db = getDb();
   if (!db) return false;
 
+  const details = detailsOf(submission);
+
   await db
     .prepare(
       `INSERT INTO submissions
-         (id, kind, name, email, subject, message, amount, interest, country, user_agent)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         (id, kind, name, email, subject, message, amount, interest, country, user_agent,
+          phone, details, project_slug)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .bind(
       reference,
@@ -47,10 +66,13 @@ async function persist(submission: Submission, reference: string, meta: Meta): P
       submission.email,
       "subject" in submission ? submission.subject : null,
       "message" in submission ? (submission.message ?? null) : null,
-      "amount" in submission ? submission.amount : null,
+      "amount" in submission ? (submission.amount ?? null) : null,
       "interest" in submission ? submission.interest : null,
       meta.country ?? null,
       meta.userAgent ?? null,
+      "phone" in submission ? (submission.phone ?? null) : null,
+      details ? JSON.stringify(details) : null,
+      "projectSlug" in submission ? (submission.projectSlug ?? null) : null,
     )
     .run();
 
@@ -141,6 +163,33 @@ async function handle(data: unknown): Promise<SubmissionResult> {
     };
   }
 
+  /**
+   * A contribution towards a project must name one that is published and still
+   * upcoming — otherwise a pledge could be filed against a page nobody can see,
+   * or one whose outreach has already happened. Its title goes into the emails.
+   */
+  let projectTitle: string | undefined;
+  if ("projectSlug" in submission && submission.projectSlug) {
+    const db = getDb();
+    const project = db
+      ? await db
+          .prepare(
+            `SELECT short_title FROM projects
+              WHERE slug = ? AND published = 1 AND lower(status) = 'upcoming'`,
+          )
+          .bind(submission.projectSlug)
+          .first<{ short_title: string }>()
+      : { short_title: submission.projectSlug };
+    if (!project) {
+      return {
+        ok: false,
+        error:
+          "That project is no longer taking contributions. Please reload the page, or contact us directly.",
+      };
+    }
+    projectTitle = project.short_title;
+  }
+
   const reference = makeReference();
 
   let stored = false;
@@ -160,8 +209,9 @@ async function handle(data: unknown): Promise<SubmissionResult> {
 
   // Email is best-effort from here on; the submission is already safe.
   try {
-    await sendNotification(submission, reference);
-    await sendAcknowledgement(submission, reference);
+    const details = detailsOf(submission);
+    await sendNotification(submission, reference, { projectTitle, details });
+    await sendAcknowledgement(submission, reference, { projectTitle });
     await recordEmailOutcome(reference, "sent");
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);

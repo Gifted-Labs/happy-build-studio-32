@@ -14,6 +14,7 @@ import type {
   ProjectMetric,
   ProjectPhoto,
   ProjectStep,
+  ProjectSupport,
 } from "../content";
 import { newsStories as seedNews } from "../../data/news";
 import { projects as seedProjects } from "../../data/projects";
@@ -37,6 +38,10 @@ type ProjectRow = {
   steps: string;
   faqs: string;
   published: number;
+  goal_amount: number | null;
+  raised_amount: number;
+  volunteers_needed: number | null;
+  needs: string;
 };
 
 type PhotoRow = { id: string; project_slug: string; src: string; alt: string };
@@ -54,7 +59,7 @@ type NewsRow = {
 
 const PROJECT_COLUMNS = `slug, short_title, title, category, date, sort_date, location, status,
          hero_image, secondary_image, summary, description, metrics, expectations, steps, faqs,
-         published`;
+         published, goal_amount, raised_amount, volunteers_needed, needs`;
 
 const NEWS_COLUMNS = `id, title, date, sort_date, body, image, link, published`;
 
@@ -73,7 +78,13 @@ function safeJson<T>(value: string | null, fallback: T, context: string): T {
   }
 }
 
-function toProject(row: ProjectRow, gallery: ProjectPhoto[]): Project {
+const NO_SUPPORT: ProjectSupport = { volunteers: 0, pledges: 0 };
+
+function toProject(
+  row: ProjectRow,
+  gallery: ProjectPhoto[],
+  support: ProjectSupport = NO_SUPPORT,
+): Project {
   return {
     slug: row.slug,
     shortTitle: row.short_title,
@@ -93,6 +104,11 @@ function toProject(row: ProjectRow, gallery: ProjectPhoto[]): Project {
     faqs: safeJson<Array<[string, string]>>(row.faqs, [], `${row.slug}.faqs`),
     gallery,
     published: row.published === 1,
+    goalAmount: row.goal_amount,
+    raisedAmount: row.raised_amount ?? 0,
+    volunteersNeeded: row.volunteers_needed,
+    needs: safeJson<string[]>(row.needs, [], `${row.slug}.needs`),
+    support,
   };
 }
 
@@ -138,12 +154,49 @@ export async function galleriesFor(
   return byProject;
 }
 
+/**
+ * Volunteer sign-ups and pledges made through each project's page. Only asked
+ * for upcoming projects — a completed one shows no counters — so the common case
+ * of a listing full of past outreaches costs no extra query.
+ */
+export async function supportFor(
+  db: D1Database,
+  slugs: string[],
+): Promise<Map<string, ProjectSupport>> {
+  const bySlug = new Map<string, ProjectSupport>();
+  if (slugs.length === 0) return bySlug;
+
+  const placeholders = slugs.map(() => "?").join(", ");
+  const { results } = await db
+    .prepare(
+      `SELECT project_slug,
+              SUM(CASE WHEN kind = 'volunteer' THEN 1 ELSE 0 END) AS volunteers,
+              SUM(CASE WHEN kind = 'donation-enquiry' THEN 1 ELSE 0 END) AS pledges
+         FROM submissions
+        WHERE project_slug IN (${placeholders})
+        GROUP BY project_slug`,
+    )
+    .bind(...slugs)
+    .all<{ project_slug: string; volunteers: number; pledges: number }>();
+
+  for (const row of results ?? []) {
+    bySlug.set(row.project_slug, { volunteers: row.volunteers ?? 0, pledges: row.pledges ?? 0 });
+  }
+  return bySlug;
+}
+
+const upcomingSlugs = (rows: ProjectRow[]) =>
+  rows.filter((row) => row.status.trim().toLowerCase() === "upcoming").map((row) => row.slug);
+
 async function withGalleries(db: D1Database, rows: ProjectRow[]): Promise<Project[]> {
-  const galleries = await galleriesFor(
-    db,
-    rows.map((row) => row.slug),
-  );
-  return rows.map((row) => toProject(row, galleries.get(row.slug) ?? []));
+  const [galleries, support] = await Promise.all([
+    galleriesFor(
+      db,
+      rows.map((row) => row.slug),
+    ),
+    supportFor(db, upcomingSlugs(rows)),
+  ]);
+  return rows.map((row) => toProject(row, galleries.get(row.slug) ?? [], support.get(row.slug)));
 }
 
 /**
@@ -179,8 +232,11 @@ export async function readProject(
     .first<ProjectRow>();
   if (!row) return null;
 
-  const galleries = await galleriesFor(db, [slug]);
-  return toProject(row, galleries.get(slug) ?? []);
+  const [galleries, support] = await Promise.all([
+    galleriesFor(db, [slug]),
+    supportFor(db, upcomingSlugs([row])),
+  ]);
+  return toProject(row, galleries.get(slug) ?? [], support.get(slug));
 }
 
 /** Slug and title of every published outreach, for the project page's sidebar. */
@@ -211,7 +267,7 @@ export async function readNews(db: D1Database, { drafts = false } = {}): Promise
 /* ----------------------------------------------------------------- writes */
 
 /** Everything a project row needs; the gallery is written separately. */
-export type ProjectInput = Omit<Project, "gallery">;
+export type ProjectInput = Omit<Project, "gallery" | "support">;
 export type NewsInput = NewsStory;
 
 const now = () => new Date().toISOString().replace(/\.\d+Z$/, "Z");
@@ -229,8 +285,9 @@ export async function upsertProject(db: D1Database, input: ProjectInput): Promis
       `INSERT INTO projects (
          slug, short_title, title, category, date, sort_date, location, status,
          hero_image, secondary_image, summary, description, metrics, expectations,
-         steps, faqs, published, updated_at
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         steps, faqs, published, goal_amount, raised_amount, volunteers_needed, needs,
+         updated_at
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT (slug) DO UPDATE SET
          short_title = excluded.short_title,
          title = excluded.title,
@@ -248,6 +305,10 @@ export async function upsertProject(db: D1Database, input: ProjectInput): Promis
          steps = excluded.steps,
          faqs = excluded.faqs,
          published = excluded.published,
+         goal_amount = excluded.goal_amount,
+         raised_amount = excluded.raised_amount,
+         volunteers_needed = excluded.volunteers_needed,
+         needs = excluded.needs,
          updated_at = excluded.updated_at`,
     )
     .bind(
@@ -268,6 +329,10 @@ export async function upsertProject(db: D1Database, input: ProjectInput): Promis
       JSON.stringify(input.steps),
       JSON.stringify(input.faqs),
       input.published ? 1 : 0,
+      input.goalAmount,
+      input.raisedAmount,
+      input.volunteersNeeded,
+      JSON.stringify(input.needs),
       now(),
     )
     .run();
@@ -364,6 +429,11 @@ export function seededProjects(): Project[] {
       alt: photo.alt,
     })),
     published: true,
+    goalAmount: null,
+    raisedAmount: 0,
+    volunteersNeeded: null,
+    needs: [],
+    support: NO_SUPPORT,
   }));
 }
 

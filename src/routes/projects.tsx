@@ -7,7 +7,8 @@ import {
   StatsBand,
   siteImages,
 } from "../components/site/page-shell";
-import { loadProjects } from "../lib/content";
+import { UpcomingProjects } from "../components/site/upcoming-projects";
+import { isUpcoming, loadProjects } from "../lib/content";
 
 const SITE_URL = (
   import.meta.env.VITE_SITE_URL ?? "https://lifestorycharitablefoundation.com"
@@ -37,6 +38,8 @@ const CATEGORY_ICONS: Record<string, string> = {
   Education: "school",
   Community: "groups",
   "Children & Welfare": "volunteer_activism",
+  "Health & Hygiene": "health_and_safety",
+  "Mothers & Newborns": "child_friendly",
 };
 
 /**
@@ -44,7 +47,11 @@ const CATEGORY_ICONS: Record<string, string> = {
  * here automatically instead of drifting out of sync with a hand-written list.
  */
 function ProjectsPage() {
-  const projects = Route.useLoaderData();
+  const all = Route.useLoaderData();
+  // Upcoming projects are appeals, listed apart and soonest first; everything
+  // below them is the record of what has already happened.
+  const upcoming = all.filter(isUpcoming).sort((a, b) => a.sortDate.localeCompare(b.sortDate));
+  const projects = all.filter((project) => !isUpcoming(project));
   const featured = projects[0];
 
   return (
@@ -55,6 +62,7 @@ function ProjectsPage() {
       // With nothing published yet the page still needs a header image.
       image={featured?.heroImage ?? siteImages.community}
     >
+      <UpcomingProjects projects={upcoming} />
       <InfoGrid
         eyebrow="OUR OUTREACHES"
         title="Where the Foundation has worked"

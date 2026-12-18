@@ -1,19 +1,18 @@
 import { useState, type ReactNode } from "react";
-import { LogOut, Menu, X, type LucideIcon } from "lucide-react";
+import { ExternalLink, LogOut, Menu, X, type LucideIcon } from "lucide-react";
 
+import { initials, relativeTime, useHydrated } from "../../lib/admin-format";
 import { cn } from "../../lib/utils";
-import { Button } from "../ui/button";
-import { Card, CardContent } from "../ui/card";
 
 /**
- * The frame every admin screen sits in.
+ * The frame every admin screen sits in, and the small pieces every screen shares.
  *
  * The admin area is the one part of this project a person uses for an hour at a
  * time rather than reading once, so it is built like a tool: a fixed nav that
- * never moves, a header that says where you are, and a single content column.
+ * never moves, a header that says where you are, and one content column.
  *
- * It uses the project's design tokens (bg-card, text-muted-foreground, …) rather
- * than the public site's components. Same palette, different furniture — an
+ * It wears the foundation's brand — the navy, the mint, the dove — so it is
+ * recognisably theirs, but its surfaces are plainer than the public site's: an
  * editor should never mistake this page for the page it is editing.
  */
 
@@ -21,27 +20,112 @@ export type NavItem<T extends string> = {
   id: T;
   label: string;
   icon: LucideIcon;
+  /** The heading the item is listed under in the sidebar. */
+  group: string;
   /** Shown as a pill beside the label. Omitted when there is nothing to count. */
   count?: number;
+  /** Draws the count in the warning colour, for things waiting on someone. */
+  alert?: boolean;
 };
 
 /** Access signs a person out through this path on the application's own domain. */
 const SIGN_OUT = "/cdn-cgi/access/logout";
 
+/** The card every admin panel is built on. */
+export function Panel({
+  className,
+  children,
+  id,
+}: {
+  className?: string;
+  children: ReactNode;
+  id?: string;
+}) {
+  return (
+    <section
+      id={id}
+      className={cn(
+        "rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]",
+        className,
+      )}
+    >
+      {children}
+    </section>
+  );
+}
+
+/** A panel's title row, with an optional action on the right. */
+export function PanelHeader({
+  title,
+  description,
+  action,
+}: {
+  title: string;
+  description?: string;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 md:px-6">
+      <div className="min-w-0">
+        <h2 className="font-display text-[15px] font-bold text-navy-900">{title}</h2>
+        {description ? (
+          <p className="mt-0.5 text-[13px] leading-relaxed text-slate-500">{description}</p>
+        ) : null}
+      </div>
+      {action ? <div className="shrink-0">{action}</div> : null}
+    </div>
+  );
+}
+
+export function Avatar({
+  name,
+  email,
+  className,
+}: {
+  name: string | null;
+  email: string;
+  className?: string;
+}) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "grid size-9 shrink-0 place-items-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600",
+        className,
+      )}
+    >
+      {initials(name, email)}
+    </span>
+  );
+}
+
+/** How long ago something happened, rendered once the reader's clock is known. */
+export function TimeAgo({ value, className }: { value: string; className?: string }) {
+  const hydrated = useHydrated();
+  return (
+    <time dateTime={value} className={className}>
+      {hydrated ? relativeTime(value) : "\u00a0"}
+    </time>
+  );
+}
+
 function Brand() {
   return (
-    <div className="flex items-center gap-3 px-5 py-5">
-      <span
-        aria-hidden
-        className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary text-sm font-bold text-primary-foreground"
-      >
-        LS
-      </span>
+    <div className="flex items-center gap-3 px-5 pb-6 pt-6">
+      <img
+        src="/life-story-bird-white.png"
+        alt=""
+        width="895"
+        height="990"
+        className="h-9 w-auto shrink-0"
+      />
       <span className="min-w-0 leading-tight">
-        <span className="block truncate text-sm font-semibold text-sidebar-foreground">
+        <span className="block truncate font-display text-[15px] font-bold text-white">
           Life Story
         </span>
-        <span className="block truncate text-xs text-muted-foreground">Foundation admin</span>
+        <span className="block truncate text-[11px] font-medium uppercase tracking-[0.14em] text-brand-mint/80">
+          Admin console
+        </span>
       </span>
     </div>
   );
@@ -56,58 +140,101 @@ function NavList<T extends string>({
   current: T;
   onNavigate: (id: T) => void;
 }) {
+  const groups = [...new Set(nav.map((item) => item.group))];
+
   return (
-    <nav className="flex-1 space-y-1 px-3" aria-label="Admin sections">
-      {nav.map(({ id, label, icon: Icon, count }) => {
-        const active = id === current;
-        return (
-          <button
-            key={id}
-            type="button"
-            onClick={() => onNavigate(id)}
-            aria-current={active ? "page" : undefined}
-            className={cn(
-              "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-              active
-                ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm"
-                : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-            )}
-          >
-            <Icon className="size-4 shrink-0" aria-hidden />
-            <span className="flex-1 text-left">{label}</span>
-            {typeof count === "number" ? (
-              <span
-                className={cn(
-                  "rounded-full px-2 py-0.5 text-xs tabular-nums",
-                  active ? "bg-white/20" : "bg-muted text-muted-foreground",
-                )}
-              >
-                {count}
-              </span>
-            ) : null}
-          </button>
-        );
-      })}
+    <nav className="flex-1 space-y-6 overflow-y-auto px-3" aria-label="Admin sections">
+      {groups.map((group) => (
+        <div key={group}>
+          <p className="px-3 pb-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-white/35">
+            {group}
+          </p>
+          <div className="space-y-0.5">
+            {nav
+              .filter((item) => item.group === group)
+              .map(({ id, label, icon: Icon, count, alert }) => {
+                const active = id === current;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => onNavigate(id)}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "group relative flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                      active
+                        ? "bg-white/[0.09] text-white"
+                        : "text-white/65 hover:bg-white/[0.05] hover:text-white",
+                    )}
+                  >
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "absolute inset-y-2 left-0 w-[3px] rounded-r-full bg-brand-mint transition-opacity",
+                        active ? "opacity-100" : "opacity-0",
+                      )}
+                    />
+                    <Icon
+                      className={cn(
+                        "size-[18px] shrink-0",
+                        active ? "text-brand-mint" : "text-white/50 group-hover:text-white/80",
+                      )}
+                      aria-hidden
+                    />
+                    <span className="flex-1 text-left">{label}</span>
+                    {typeof count === "number" ? (
+                      <span
+                        className={cn(
+                          "min-w-6 rounded-full px-1.5 py-0.5 text-center text-[11px] font-semibold tabular-nums",
+                          alert
+                            ? "bg-amber-400 text-navy-900"
+                            : active
+                              ? "bg-white/15 text-white"
+                              : "bg-white/[0.07] text-white/60",
+                        )}
+                      >
+                        {count}
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
+          </div>
+        </div>
+      ))}
     </nav>
   );
 }
 
-function SignedIn({ email }: { email: string }) {
+function SidebarFooter({ email }: { email: string }) {
   return (
-    <div className="border-t border-sidebar-border p-3">
-      <p className="px-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-        Signed in
-      </p>
-      <p className="mt-1 truncate px-2 text-sm text-sidebar-foreground" title={email}>
-        {email}
-      </p>
+    <div className="space-y-3 p-3">
       <a
-        href={SIGN_OUT}
-        className="mt-2 flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+        href="/"
+        target="_blank"
+        rel="noreferrer"
+        className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-white/65 transition-colors hover:bg-white/[0.05] hover:text-white"
       >
-        <LogOut className="size-3.5" aria-hidden />
-        Sign out
+        <ExternalLink className="size-[18px] text-white/50" aria-hidden />
+        View live site
       </a>
+      <div className="flex items-center gap-3 rounded-xl bg-white/[0.06] p-3">
+        <Avatar name={null} email={email} className="size-8 bg-brand-mint text-navy-900" />
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] text-white/45">Signed in as</p>
+          <p className="truncate text-[13px] font-medium text-white" title={email}>
+            {email}
+          </p>
+        </div>
+        <a
+          href={SIGN_OUT}
+          title="Sign out"
+          aria-label="Sign out"
+          className="grid size-8 shrink-0 place-items-center rounded-lg text-white/55 transition-colors hover:bg-white/10 hover:text-white"
+        >
+          <LogOut className="size-4" aria-hidden />
+        </a>
+      </div>
     </div>
   );
 }
@@ -137,22 +264,21 @@ export function AdminShell<T extends string>({
   const go = (id: T) => {
     onNavigate(id);
     setMenuOpen(false);
+    window.scrollTo({ top: 0 });
   };
 
   const sidebar = (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full flex-col bg-navy-900">
       <Brand />
       <NavList nav={nav} current={current} onNavigate={go} />
-      <SignedIn email={email} />
+      <SidebarFooter email={email} />
     </div>
   );
 
   return (
-    <div className="min-h-screen bg-muted/40 font-sans text-foreground">
+    <div className="min-h-screen bg-[#f5f7fa] font-body text-slate-800 antialiased">
       {/* Desktop rail. Fixed so a long inbox scrolls under it rather than past it. */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-sidebar-border bg-sidebar lg:block">
-        {sidebar}
-      </aside>
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[264px] lg:block">{sidebar}</aside>
 
       {/* Mobile drawer. A plain overlay rather than a dialog component: there is
           nothing beneath it to trap focus away from, and it must open instantly. */}
@@ -162,93 +288,106 @@ export function AdminShell<T extends string>({
             type="button"
             aria-label="Close menu"
             onClick={() => setMenuOpen(false)}
-            className="absolute inset-0 bg-foreground/40"
+            className="absolute inset-0 bg-navy-900/50 backdrop-blur-sm"
           />
-          <div className="absolute inset-y-0 left-0 w-64 border-r border-sidebar-border bg-sidebar shadow-xl">
-            <Button
-              variant="ghost"
-              size="icon"
+          <div className="absolute inset-y-0 left-0 w-[280px] shadow-2xl">
+            <button
+              type="button"
               onClick={() => setMenuOpen(false)}
-              className="absolute right-2 top-4"
+              className="absolute right-3 top-6 z-10 grid size-9 place-items-center rounded-lg text-white/70 hover:bg-white/10"
               aria-label="Close menu"
             >
-              <X />
-            </Button>
+              <X className="size-5" />
+            </button>
             {sidebar}
           </div>
         </div>
       ) : null}
 
-      <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 border-b border-border bg-background/85 backdrop-blur">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-4 md:px-8">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="lg:hidden"
+      <div className="lg:pl-[264px]">
+        <header className="sticky top-0 z-20 border-b border-slate-200/70 bg-white/80 backdrop-blur-xl">
+          <div className="mx-auto flex min-h-[72px] max-w-[1240px] items-center gap-3 px-4 py-3 md:px-8">
+            <button
+              type="button"
+              className="grid size-10 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 lg:hidden"
               onClick={() => setMenuOpen(true)}
               aria-label="Open menu"
             >
-              <Menu />
-            </Button>
+              <Menu className="size-5" />
+            </button>
             <div className="min-w-0 flex-1">
-              <h1 className="truncate text-lg font-semibold tracking-tight">{title}</h1>
+              <h1 className="truncate font-display text-xl font-bold tracking-tight text-navy-900">
+                {title}
+              </h1>
               {description ? (
-                <p className="truncate text-sm text-muted-foreground">{description}</p>
+                <p className="hidden truncate text-[13px] text-slate-500 sm:block">{description}</p>
               ) : null}
             </div>
             {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
           </div>
         </header>
 
-        <main className="mx-auto max-w-6xl px-4 py-6 md:px-8 md:py-8">{children}</main>
+        <main className="mx-auto max-w-[1240px] px-4 py-6 md:px-8 md:py-8">{children}</main>
       </div>
     </div>
   );
 }
 
-/** A single figure with its label — the row of them across the top of a section. */
+const STAT_TONES = {
+  blue: "bg-sky-50 text-sky-700 ring-sky-100",
+  mint: "bg-emerald-50 text-emerald-700 ring-emerald-100",
+  violet: "bg-violet-50 text-violet-700 ring-violet-100",
+  warning: "bg-amber-50 text-amber-700 ring-amber-100",
+  quiet: "bg-slate-50 text-slate-500 ring-slate-100",
+} as const;
+
+/** A single figure with its label — the row of them across the top of the overview. */
 export function StatCard({
   label,
   value,
   hint,
   icon: Icon,
-  tone = "default",
+  tone = "blue",
+  onClick,
 }: {
   label: string;
   value: number | string;
   hint?: string;
-  icon?: LucideIcon;
-  tone?: "default" | "warning";
+  icon: LucideIcon;
+  tone?: keyof typeof STAT_TONES;
+  onClick?: () => void;
 }) {
-  return (
-    <Card className={cn(tone === "warning" && "border-destructive/30 bg-destructive/5")}>
-      <CardContent className="p-4">
-        <div className="flex items-start justify-between gap-2">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            {label}
-          </p>
-          {Icon ? (
-            <Icon
-              className={cn(
-                "size-4 shrink-0",
-                tone === "warning" ? "text-destructive" : "text-muted-foreground",
-              )}
-              aria-hidden
-            />
-          ) : null}
-        </div>
-        <p
-          className={cn(
-            "mt-2 text-2xl font-semibold tabular-nums tracking-tight",
-            tone === "warning" && "text-destructive",
-          )}
-        >
-          {value}
-        </p>
-        {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
-      </CardContent>
-    </Card>
+  const body = (
+    <>
+      <span
+        className={cn(
+          "grid size-10 place-items-center rounded-xl ring-1 ring-inset",
+          STAT_TONES[tone],
+        )}
+      >
+        <Icon className="size-[18px]" aria-hidden />
+      </span>
+      <p className="mt-4 text-[13px] font-medium text-slate-500">{label}</p>
+      <p className="mt-1 font-display text-[28px] font-bold leading-none tabular-nums text-navy-900">
+        {value}
+      </p>
+      {hint ? <p className="mt-2 text-xs text-slate-500">{hint}</p> : null}
+    </>
+  );
+
+  const className =
+    "block w-full rounded-2xl border border-slate-200/80 bg-white p-5 text-left shadow-[0_1px_2px_rgba(15,23,42,0.04)]";
+
+  return onClick ? (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(className, "transition hover:-translate-y-0.5 hover:shadow-md")}
+    >
+      {body}
+    </button>
+  ) : (
+    <div className={className}>{body}</div>
   );
 }
 
@@ -265,29 +404,32 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-dashed border-border bg-card/50 px-6 py-14 text-center">
-      <Icon className="mx-auto size-8 text-muted-foreground/60" aria-hidden />
-      <p className="mt-3 text-sm font-semibold">{title}</p>
-      <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">{body}</p>
-      {action ? <div className="mt-4">{action}</div> : null}
+    <div className="rounded-2xl border border-dashed border-slate-300 bg-white/60 px-6 py-16 text-center">
+      <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-slate-100">
+        <Icon className="size-5 text-slate-400" aria-hidden />
+      </span>
+      <p className="mt-4 font-display text-[15px] font-bold text-navy-900">{title}</p>
+      <p className="mx-auto mt-1 max-w-sm text-sm text-slate-500">{body}</p>
+      {action ? <div className="mt-5">{action}</div> : null}
     </div>
   );
 }
 
-/** Published / Draft, the one piece of state that matters on every content row. */
-export function StatusPill({ published }: { published: boolean }) {
+/** Published / Draft, the one piece of state that matters on every content record. */
+export function StatusPill({ published, className }: { published: boolean; className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium",
+        "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset",
         published
-          ? "bg-primary/10 text-primary"
-          : "bg-muted text-muted-foreground ring-1 ring-inset ring-border",
+          ? "bg-emerald-50 text-emerald-700 ring-emerald-200/70"
+          : "bg-amber-50 text-amber-700 ring-amber-200/70",
+        className,
       )}
     >
       <span
         aria-hidden
-        className={cn("size-1.5 rounded-full", published ? "bg-primary" : "bg-muted-foreground/50")}
+        className={cn("size-1.5 rounded-full", published ? "bg-emerald-500" : "bg-amber-500")}
       />
       {published ? "Published" : "Draft"}
     </span>

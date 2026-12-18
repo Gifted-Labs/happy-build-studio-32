@@ -32,8 +32,8 @@ export function ContactForm() {
   if (state.status === "success") {
     return (
       <SubmissionSuccess
-        title="Message received"
-        body="Thank you for getting in touch. We have sent a confirmation to your email address and our team will reply soon."
+        title="Thank you for reaching out"
+        body="We have received your message, and a member of our team will reach out to you shortly to assist you with any information you need. A confirmation is on its way to your inbox."
         reference={state.reference}
         onReset={reset}
       />

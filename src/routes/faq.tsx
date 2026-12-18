@@ -171,12 +171,16 @@ function FaqPage() {
                     Join our community of supporters or ask about a specific opportunity.
                   </p>
                 </div>
-                <a
-                  href="mailto:contact@lifestory.org"
-                  className="border-t border-white/20 pt-4 text-sm font-semibold text-brand-mint"
-                >
-                  contact@lifestory.org
-                </a>
+                <div className="space-y-2 border-t border-white/20 pt-4 text-sm font-semibold text-brand-mint">
+                  {[
+                    "admin@lifestorycharitablefoundation.com",
+                    "info.lifestorycharitablefoundation12@gmail.com",
+                  ].map((email) => (
+                    <a key={email} href={`mailto:${email}`} className="block wrap-anywhere">
+                      {email}
+                    </a>
+                  ))}
+                </div>
               </div>
             </div>
           </aside>

@@ -7,6 +7,7 @@ type SiteLinkProps = {
   className?: string;
   onClick?: () => void;
   "aria-label"?: string;
+  "aria-current"?: "page";
 };
 
 /**

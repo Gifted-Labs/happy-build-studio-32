@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { Icon } from "./motion";
 import { ResponsiveImage } from "../site/responsive-image";
 import { SiteLink } from "../site/site-link";
 import { VideoPlayer } from "../site/video-player";
 import { NewsletterForm } from "../forms/newsletter-form";
 import { videos, type MediaKey } from "../../lib/media";
+import { loadProjects, type Project } from "../../lib/content";
+import { SocialBadge, socialLinks } from "../site/social-links";
+import { BackToTop } from "../site/back-to-top";
 
 /**
  * Named slots this layout uses, resolved against the manifest in lib/media.ts.
@@ -18,9 +21,6 @@ const images = {
   education: "education",
   water: "water",
   health: "health",
-  news1: "news1",
-  news2: "news2",
-  news3: "news3",
   portrait: "portrait",
 } satisfies Record<string, MediaKey>;
 
@@ -32,6 +32,12 @@ const navigation = [
   ["FAQs", "/faq"],
   ["Contact", "/contact"],
 ];
+
+/** A section stays current on its own pages too: /projects/some-outreach lights Projects. */
+function isCurrentSection(pathname: string, href: string) {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 export function SectionLabel({ children, dark = false }: { children: string; dark?: boolean }) {
   return (
@@ -63,6 +69,7 @@ export function ActionLink({ href, children }: { href: string; children: string 
 export function LandingNav() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = useLocation({ select: (location) => location.pathname });
 
   useEffect(() => {
     let frame = 0;
@@ -117,15 +124,23 @@ export function LandingNav() {
             </span>
           </SiteLink>
           <div className="hidden items-center gap-7 md:flex">
-            {navigation.map(([label, href]) => (
-              <SiteLink
-                key={label}
-                href={href}
-                className="text-sm font-medium text-navy-900/80 transition-colors hover:text-primary"
-              >
-                {label}
-              </SiteLink>
-            ))}
+            {navigation.map(([label, href]) => {
+              const current = isCurrentSection(pathname, href);
+              return (
+                <SiteLink
+                  key={label}
+                  href={href}
+                  aria-current={current ? "page" : undefined}
+                  className={`relative py-1 text-sm transition-colors hover:text-primary after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-brand-mint after:transition-transform after:duration-300 ${
+                    current
+                      ? "font-semibold text-primary after:scale-x-100"
+                      : "font-medium text-navy-900/80 after:scale-x-0"
+                  }`}
+                >
+                  {label}
+                </SiteLink>
+              );
+            })}
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -151,16 +166,26 @@ export function LandingNav() {
             id="mobile-navigation"
             className="absolute inset-x-0 top-full mt-2 overflow-hidden rounded-lg border border-navy-900/10 bg-white p-2 shadow-2xl md:hidden"
           >
-            {navigation.map(([label, href]) => (
-              <SiteLink
-                key={label}
-                href={href}
-                onClick={() => setMenuOpen(false)}
-                className="flex min-h-12 items-center rounded-md px-4 text-sm font-semibold text-navy-900/85 transition-colors hover:bg-navy-900/5 hover:text-primary"
-              >
-                {label}
-              </SiteLink>
-            ))}
+            {navigation.map(([label, href]) => {
+              const current = isCurrentSection(pathname, href);
+              return (
+                <SiteLink
+                  key={label}
+                  href={href}
+                  onClick={() => setMenuOpen(false)}
+                  aria-current={current ? "page" : undefined}
+                  className={`flex min-h-12 items-center gap-3 rounded-md px-4 text-sm font-semibold transition-colors hover:bg-navy-900/5 hover:text-primary ${
+                    current ? "bg-navy-900/5 text-primary" : "text-navy-900/85"
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`h-1.5 w-1.5 rounded-full ${current ? "bg-brand-mint" : "bg-transparent"}`}
+                  />
+                  {label}
+                </SiteLink>
+              );
+            })}
           </div>
         ) : null}
       </div>
@@ -830,73 +855,103 @@ function Highlights() {
   );
 }
 
-function Programs() {
-  const cards = [
-    [images.news1, "Community", "Opening a new community support hub", "/news#community-hub"],
-    [images.news2, "Education", "Expanding access to digital learning", "/news#digital-divide"],
-    [
-      images.news3,
-      "Volunteer",
-      "Applications open for our volunteer program",
-      "/news#volunteer-program",
-    ],
-  ];
+/**
+ * Maps a flat 300x650 screen onto the tilted screen of public/donate/phone-frame.png
+ * (686x830): a best-fit 2D slant of the screen's corners in that image, with a little
+ * bleed so the edges tuck under the bezel. Deliberately 2D: a matrix3d perspective
+ * fits more exactly, but GPU-rendered Chrome then skips painting the text until a
+ * hover forces a repaint. Recalculate if the mockup changes.
+ */
+const PHONE_SCREEN_TRANSFORM = "matrix(0.9656,-0.03804,-0.22205,1.12421,248.92,45.69)";
+
+function DonationPhone() {
+  const [amount, setAmount] = useState(50);
+  const amounts = [10, 25, 50, 100, 250, 500];
+  const valid = Number.isFinite(amount) && amount > 0;
+
   return (
-    <section className="bg-surface-muted py-24 md:py-32">
-      <div className="mx-auto max-w-max-width px-6">
-        <div className="grid gap-10 lg:grid-cols-2">
-          <div>
-            <SectionLabel>UPCOMING PROGRAMS</SectionLabel>
-            <h2 className="max-w-xl font-display text-h1 text-navy-900">
-              Join us in creating change that matters
-            </h2>
-          </div>
-          <div className="max-w-xl lg:justify-self-end">
-            <p className="text-body text-on-surface-variant">
-              Connect, contribute, and participate in community outreach and fundraising programs.
-            </p>
-            <div className="mt-6">
-              <ActionLink href="/get-involved">View Opportunities</ActionLink>
+    <div className="relative mx-auto h-[415px] w-[343px] sm:h-[581px] sm:w-[480px]">
+      <div className="absolute left-1/2 top-1/2 h-3/4 w-3/4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-mint/25 blur-3xl" />
+      <div className="absolute left-0 top-0 h-[830px] w-[686px] origin-top-left scale-50 sm:scale-[0.7]">
+        <div
+          className="absolute left-0 top-0 flex h-[650px] w-[300px] origin-top-left flex-col overflow-hidden rounded-[34px] bg-surface-page px-5 pb-7 pt-14 text-ink-900"
+          style={{ transform: PHONE_SCREEN_TRANSFORM }}
+        >
+          <div className="flex items-center gap-3">
+            <img
+              src="/life-story-bird-navy.png"
+              alt=""
+              width="895"
+              height="990"
+              className="h-9 w-auto"
+            />
+            <div>
+              <div className="text-xs text-on-surface-variant">Give to</div>
+              <div className="font-display text-sm text-navy-900">Life Story Foundation</div>
             </div>
           </div>
+          <div className="mt-5 rounded-xl bg-navy-900 p-5 text-white">
+            <div className="text-xs text-white/65">You are giving</div>
+            <div className="mt-1 font-display text-4xl">
+              GH₵{valid ? amount.toLocaleString("en-GH") : "0"}
+            </div>
+            <div className="mt-2 flex items-center gap-1.5 text-xs text-brand-mint">
+              <Icon name="favorite" filled className="text-[14px]" /> to Life Story Limited
+            </div>
+          </div>
+          <div className="mt-5 grid grid-cols-3 gap-2">
+            {amounts.map((value) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setAmount(value)}
+                aria-pressed={amount === value}
+                className={`h-11 rounded-lg text-sm font-semibold transition-colors ${amount === value ? "bg-brand-mint text-ink-900" : "bg-white text-navy-900 shadow-sm"}`}
+              >
+                {value}
+              </button>
+            ))}
+          </div>
+          <label className="mt-3 flex h-11 items-center gap-2 rounded-lg bg-white px-3 text-sm shadow-sm">
+            <span className="text-on-surface-variant">Other</span>
+            <input
+              type="number"
+              min="1"
+              inputMode="numeric"
+              value={valid ? amount : ""}
+              onChange={(event) => setAmount(Number(event.target.value))}
+              aria-label="Custom donation amount in cedis"
+              className="min-w-0 flex-1 bg-transparent text-right font-semibold text-navy-900 outline-none"
+            />
+          </label>
+          <SiteLink
+            href={valid ? `/donate?amount=${amount}` : "/donate"}
+            className="mt-auto flex h-12 items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-white transition-colors hover:bg-navy-800"
+          >
+            Give {valid ? `GH₵${amount.toLocaleString("en-GH")}` : "now"}
+            <Icon name="arrow_forward" className="text-[18px]" />
+          </SiteLink>
+          <div className="mt-4 flex items-center justify-center gap-3 text-[11px] text-on-surface-variant">
+            Pay by
+            <img src="/payments/mtn-momo.png" alt="MTN MoMo" className="h-5 w-auto" />
+            <img src="/payments/zenith-bank.png" alt="Zenith Bank" className="h-5 w-auto" />
+          </div>
         </div>
-        <div className="mt-14 grid gap-6 md:grid-cols-3">
-          {cards.map(([image, category, title, href]) => (
-            <article key={title} className="overflow-hidden rounded-lg bg-white p-2 shadow-sm">
-              <ResponsiveImage
-                src={image}
-                alt=""
-                width={800}
-                height={600}
-                sizes="(min-width: 768px) 33vw, 100vw"
-                fit="cover"
-                className="aspect-[4/3] w-full rounded-md object-cover"
-              />
-              <div className="p-5">
-                <div className="flex items-center gap-2 text-sm text-on-surface-variant">
-                  <Icon name="location_city" className="text-[18px]" /> {category}
-                </div>
-                <h3 className="mt-4 min-h-[58px] font-display text-lg text-navy-900">{title}</h3>
-                <SiteLink
-                  href={href}
-                  className="mt-5 flex items-center justify-between border-t border-border pt-4 text-sm font-semibold text-navy-900"
-                >
-                  Read more <Icon name="arrow_outward" />
-                </SiteLink>
-              </div>
-            </article>
-          ))}
-        </div>
+        <img
+          src="/donate/phone-frame.png"
+          alt=""
+          width="686"
+          height="830"
+          className="pointer-events-none absolute inset-0 h-full w-full select-none"
+        />
       </div>
-    </section>
+    </div>
   );
 }
 
 function DonationSection() {
-  const [amount, setAmount] = useState(50);
-  const amounts = [10, 25, 50, 100, 250, 500];
   return (
-    <section className="bg-navy-900 py-24 text-white md:py-32">
+    <section className="overflow-hidden bg-navy-900 py-24 text-white md:py-32">
       <div className="mx-auto grid max-w-max-width items-center gap-16 px-6 lg:grid-cols-2">
         <div>
           <SectionLabel dark>MAKE A DONATION</SectionLabel>
@@ -906,66 +961,27 @@ function DonationSection() {
           </p>
           <div className="mt-14 flex gap-4">
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand-mint text-ink-900">
-              <Icon name="volunteer_activism" />
+              <Icon name="smartphone" />
             </span>
             <div>
-              <h3 className="font-display text-lg">Secure and simple giving</h3>
+              <h3 className="font-display text-lg">Give in a few taps</h3>
               <p className="mt-2 max-w-md text-sm leading-6 text-white/65">
-                Choose an amount and continue to our donation team for the available secure payment
-                options.
+                Pick an amount on the phone, then send it by MTN MoMo or bank transfer. The
+                foundation&apos;s account details are on the next page.
               </p>
             </div>
           </div>
           <div className="mt-12 flex flex-wrap gap-6 border-t border-white/15 pt-6 text-sm text-white/65">
             <span className="flex items-center gap-2">
-              <Icon name="check_circle" filled className="text-brand-mint" /> Confirmation support
+              <Icon name="check_circle" filled className="text-brand-mint" /> Straight to the
+              foundation&apos;s account
             </span>
             <span className="flex items-center gap-2">
-              <Icon name="check_circle" filled className="text-brand-mint" /> Responsible
-              stewardship
+              <Icon name="check_circle" filled className="text-brand-mint" /> Every gift confirmed
             </span>
           </div>
         </div>
-        <div className="overflow-hidden rounded-lg bg-white text-ink-900 shadow-2xl">
-          <h3 className="border-b border-border px-7 py-5 text-center font-display text-lg">
-            How much would you like to donate?
-          </h3>
-          <div className="p-7">
-            <p className="mb-6 text-sm text-on-surface-variant">
-              All donations directly support Life Story Foundation programs.
-            </p>
-            <label className="mb-3 block text-sm font-semibold">Donation amount</label>
-            <div className="grid grid-cols-3 gap-3">
-              {amounts.map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => setAmount(value)}
-                  className={`h-12 rounded-md text-sm font-semibold ${amount === value ? "bg-brand-mint text-ink-900" : "bg-surface-muted text-navy-900"}`}
-                >
-                  GHS {value}
-                </button>
-              ))}
-            </div>
-            <input
-              type="number"
-              min="1"
-              value={amount}
-              onChange={(event) => setAmount(Number(event.target.value))}
-              aria-label="Custom donation amount"
-              className="mt-4 h-12 w-full rounded-md border border-input px-4 text-center outline-none focus:border-primary focus:ring-4 focus:ring-primary/10"
-            />
-            <SiteLink
-              href={`/donate?amount=${amount}`}
-              className="mt-6 block rounded-md bg-primary px-6 py-4 text-center font-semibold text-white"
-            >
-              Donate now
-            </SiteLink>
-            <div className="mt-4 flex items-center justify-center gap-2 text-xs text-on-surface-variant">
-              <Icon name="lock" className="text-[15px]" /> Secure donation enquiry
-            </div>
-          </div>
-        </div>
+        <DonationPhone />
       </div>
     </section>
   );
@@ -991,7 +1007,7 @@ function FaqSection() {
     ],
     [
       "How do I receive updates?",
-      "Follow our News page for stories, milestones, and upcoming opportunities.",
+      "Follow our News page, where every outreach is posted with the photographs from the day, or join our newsletter below.",
     ],
   ];
   const [open, setOpen] = useState(0);
@@ -1105,22 +1121,29 @@ function TestimonialBand() {
   );
 }
 
+/**
+ * The three most recent outreaches. The home page is prerendered at deploy time,
+ * so these are fetched in the browser instead — an outreach published in /admin
+ * shows up here without a deploy. Until they arrive, or if they cannot be read,
+ * the section stays out of the page rather than showing anything invented.
+ */
 function Stories() {
-  const stories = [
-    [
-      images.news1,
-      "October 24, 2024",
-      "Opening the New Community Hub in Kumasi",
-      "/news#community-hub",
-    ],
-    [images.news2, "October 12, 2024", "Bridging the Digital Divide", "/news#digital-divide"],
-    [
-      images.news3,
-      "September 28, 2024",
-      "Volunteer Program Applications Open",
-      "/news#volunteer-program",
-    ],
-  ];
+  const [stories, setStories] = useState<Project[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    loadProjects()
+      .then((projects) => {
+        if (active) setStories(projects.slice(0, 3));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (stories.length === 0) return null;
+
   return (
     <section className="bg-white py-24 md:py-32">
       <div className="mx-auto max-w-max-width px-6">
@@ -1133,7 +1156,7 @@ function Stories() {
           </div>
           <div className="max-w-xl lg:justify-self-end">
             <p className="text-body text-on-surface-variant">
-              Stay informed with community initiatives, milestones, and opportunities.
+              Our most recent outreaches, with the photographs taken on the day.
             </p>
             <div className="mt-6">
               <ActionLink href="/news">View All Stories</ActionLink>
@@ -1141,14 +1164,14 @@ function Stories() {
           </div>
         </div>
         <div className="mt-14 grid gap-6 md:grid-cols-3">
-          {stories.map(([image, date, title, href]) => (
+          {stories.map(({ slug, heroImage, date, title }) => (
             <SiteLink
-              key={title}
-              href={href}
+              key={slug}
+              href={`/projects/${slug}`}
               className="group relative aspect-[4/5] overflow-hidden rounded-lg"
             >
               <ResponsiveImage
-                src={image}
+                src={heroImage}
                 alt=""
                 width={800}
                 height={1000}
@@ -1173,89 +1196,102 @@ function Stories() {
 
 export function LandingFooter() {
   return (
-    <footer className="bg-navy-900 py-16 text-white/70">
-      <div className="mx-auto max-w-max-width px-6">
-        <div className="flex flex-col justify-between gap-8 border-b border-white/15 pb-10 md:flex-row md:items-center">
-          <SiteLink href="/" className="flex items-center gap-3">
-            <img
-              src="/life-story-bird-white.png"
-              alt=""
-              width="895"
-              height="990"
-              className="h-12 w-auto"
-            />
-            <span className="font-display text-xl uppercase text-white">Life Story Foundation</span>
-          </SiteLink>
-          <div className="flex items-center gap-4">
-            <span className="font-semibold text-white">Follow our work</span>
-            {["public", "share", "mail"].map((icon) => (
-              <span
-                key={icon}
-                className="grid h-9 w-9 place-items-center rounded-full border border-white/20"
-              >
-                <Icon name={icon} className="text-[17px]" />
+    <>
+      <footer className="bg-navy-900 py-16 text-white/70">
+        <div className="mx-auto max-w-max-width px-6">
+          <div className="flex flex-col justify-between gap-8 border-b border-white/15 pb-10 md:flex-row md:items-center">
+            <SiteLink href="/" className="flex items-center gap-3">
+              <img
+                src="/life-story-bird-white.png"
+                alt=""
+                width="895"
+                height="990"
+                className="h-12 w-auto"
+              />
+              <span className="font-display text-xl uppercase text-white">
+                Life Story Foundation
               </span>
-            ))}
+            </SiteLink>
+            <div className="flex items-center gap-4">
+              <span className="font-semibold text-white">Follow our work</span>
+              {socialLinks.map(({ platform, href }) => (
+                <a
+                  key={platform}
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  aria-label={`Life Story Foundation on ${platform}`}
+                  className="transition-transform hover:-translate-y-0.5"
+                >
+                  <SocialBadge platform={platform} className="h-9 w-9" />
+                </a>
+              ))}
+            </div>
           </div>
-        </div>
-        <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <h3 className="font-display text-lg text-white">Quick Links</h3>
-            <ul className="mt-5 space-y-3 text-sm">
-              {navigation.map(([label, href]) => (
-                <li key={label}>
-                  <SiteLink href={href} className="hover:text-brand-mint">
-                    {label}
+          <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <h3 className="font-display text-lg text-white">Quick Links</h3>
+              <ul className="mt-5 space-y-3 text-sm">
+                {navigation.map(([label, href]) => (
+                  <li key={label}>
+                    <SiteLink href={href} className="hover:text-brand-mint">
+                      {label}
+                    </SiteLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h3 className="font-display text-lg text-white">Our Projects</h3>
+              <ul className="mt-5 space-y-3 text-sm">
+                <li>
+                  <SiteLink href="/projects#education">Education support</SiteLink>
+                </li>
+                <li>
+                  <SiteLink href="/projects/remar-childrens-home">Children's homes</SiteLink>
+                </li>
+                <li>
+                  <SiteLink href="/projects/krofrom-christmas-outreach">
+                    Community outreach
                   </SiteLink>
                 </li>
-              ))}
-            </ul>
+                <li>
+                  <SiteLink href="/projects#community">Community support</SiteLink>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="font-display text-lg text-white">Get Involved</h3>
+              <ul className="mt-5 space-y-3 text-sm">
+                <li>
+                  <SiteLink href="/get-involved#volunteer">Volunteer</SiteLink>
+                </li>
+                <li>
+                  <SiteLink href="/get-involved#partner">Partner</SiteLink>
+                </li>
+                <li>
+                  <SiteLink href="/get-involved#fundraise">Fundraise</SiteLink>
+                </li>
+                <li>
+                  <SiteLink href="/donate">Monthly giving</SiteLink>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="font-display text-lg text-white">Stay Connected</h3>
+              <p className="mt-5 text-sm leading-6">
+                Receive project updates and community stories.
+              </p>
+              <NewsletterForm />
+            </div>
           </div>
-          <div>
-            <h3 className="font-display text-lg text-white">Our Projects</h3>
-            <ul className="mt-5 space-y-3 text-sm">
-              <li>
-                <SiteLink href="/projects#education">Education support</SiteLink>
-              </li>
-              <li>
-                <SiteLink href="/projects/remar-childrens-home">Children's homes</SiteLink>
-              </li>
-              <li>
-                <SiteLink href="/projects/krofrom-christmas-outreach">Community outreach</SiteLink>
-              </li>
-              <li>
-                <SiteLink href="/projects#community">Community support</SiteLink>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <h3 className="font-display text-lg text-white">Get Involved</h3>
-            <ul className="mt-5 space-y-3 text-sm">
-              <li>
-                <SiteLink href="/get-involved#volunteer">Volunteer</SiteLink>
-              </li>
-              <li>
-                <SiteLink href="/get-involved#partner">Partner</SiteLink>
-              </li>
-              <li>
-                <SiteLink href="/get-involved#fundraise">Fundraise</SiteLink>
-              </li>
-              <li>
-                <SiteLink href="/donate">Monthly giving</SiteLink>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <h3 className="font-display text-lg text-white">Stay Connected</h3>
-            <p className="mt-5 text-sm leading-6">Receive project updates and community stories.</p>
-            <NewsletterForm />
+          <div className="border-t border-white/15 pt-8 text-center text-sm">
+            Copyright {new Date().getFullYear()} Life Story Foundation. All rights reserved.
           </div>
         </div>
-        <div className="border-t border-white/15 pt-8 text-center text-sm">
-          Copyright {new Date().getFullYear()} Life Story Foundation. All rights reserved.
-        </div>
-      </div>
-    </footer>
+      </footer>
+      <BackToTop />
+    </>
   );
 }
 
@@ -1271,7 +1307,6 @@ export function ReferenceLandingPage() {
         <StoryBand />
         <CauseGallery />
         <Highlights />
-        <Programs />
         <DonationSection />
         <FaqSection />
         <TestimonialBand />

@@ -41,15 +41,15 @@ export const projects: ProjectOutreach[] = [
     shortTitle: "Krofrom Christmas Outreach",
     title: "Christmas at Krofrom: Sharing a Festive Meal",
     category: "Community",
-    date: "December 25, 2025",
+    date: "December 27, 2025",
     location: "Krofrom, Kumasi",
     status: "Completed",
     heroImage: "krofrom-christmas-outreach/hero",
     secondaryImage: "krofrom-christmas-outreach/secondary",
     summary:
-      "A Christmas Day meal shared with people living with drug and substance addiction, serving over 100 plates of food and drinks.",
+      "A Christmas-season meal shared with people living with drug and substance addiction, serving over 100 plates of food and drinks.",
     description: [
-      "On Christmas Day 2025, the Life Story Foundation spent the season at Krofrom in Kumasi with people who are struggling with drug and substance addiction — a group too often left out of the celebrations happening around them.",
+      "On December 27, 2025, two days after Christmas, the Life Story Foundation spent the season at Krofrom in Kumasi with people who are struggling with drug and substance addiction — a group too often left out of the celebrations happening around them.",
       "The Foundation believes in treating everyone with respect and compassion, and in extending help to all who reach out. It was a joyful occasion: over 100 plates of food and drinks were served, and love and cheer were shared at every table.",
     ],
     metrics: [{ icon: "restaurant", value: "100+", label: "Plates of food and drinks served" }],
@@ -108,7 +108,7 @@ export const projects: ProjectOutreach[] = [
     faqs: [
       [
         "Where and when did this outreach take place?",
-        "At Krofrom in Kumasi, on Christmas Day — December 25, 2025.",
+        "At Krofrom in Kumasi, on December 27, 2025, during the Christmas season.",
       ],
       [
         "Who did the Foundation serve?",
@@ -197,7 +197,7 @@ export const projects: ProjectOutreach[] = [
   },
   {
     slug: "remar-childrens-home",
-    shortTitle: "Remar Children's Home Visit",
+    shortTitle: "Remar Children's Home",
     title: "A Day at Remar Children's Home",
     category: "Children & Welfare",
     date: "September 16, 2020",

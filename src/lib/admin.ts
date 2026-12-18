@@ -35,6 +35,10 @@ export type SubmissionRow = {
   message: string | null;
   amount: number | null;
   interest: string | null;
+  phone: string | null;
+  /** JSON object of label → answer; parse with `submissionDetails`. */
+  details: string | null;
+  project_slug: string | null;
   country: string | null;
   email_status: string;
   email_error: string | null;
@@ -87,6 +91,20 @@ function failed(action: string, error: unknown): { ok: false; error: string } {
   return { ok: false, error: `Could not ${action}. The change was not saved.` };
 }
 
+/** A row's `details`, or an empty list when it has none or will not parse. */
+export function submissionDetails(row: Pick<SubmissionRow, "details">): Array<[string, string]> {
+  if (!row.details) return [];
+  try {
+    const parsed: unknown = JSON.parse(row.details);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return [];
+    return Object.entries(parsed).filter(
+      (entry): entry is [string, string] => typeof entry[1] === "string" && entry[1] !== "",
+    );
+  } catch {
+    return [];
+  }
+}
+
 /* ------------------------------------------------------------------ reads */
 
 export const loadAdmin = createServerFn({ method: "GET" }).handler(
@@ -97,8 +115,8 @@ export const loadAdmin = createServerFn({ method: "GET" }).handler(
 
     const submissions = await db
       .prepare(
-        `SELECT id, kind, name, email, subject, message, amount, interest, country,
-                email_status, email_error, created_at
+        `SELECT id, kind, name, email, subject, message, amount, interest, phone, details,
+                project_slug, country, email_status, email_error, created_at
            FROM submissions
           ORDER BY created_at DESC
           LIMIT ${PAGE_SIZE}`,
@@ -192,6 +210,10 @@ const projectSchema = z.object({
   faqs: z.array(z.tuple([line(300), line(2000)])).max(20),
   gallery: z.array(photoSchema).max(200),
   published: z.boolean(),
+  goalAmount: z.number().int().positive().max(100_000_000).nullable(),
+  raisedAmount: z.number().int().min(0).max(100_000_000),
+  volunteersNeeded: z.number().int().positive().max(10_000).nullable(),
+  needs: z.array(z.string().trim().min(1).max(200)).max(40),
 });
 
 const newsSchema = z.object({

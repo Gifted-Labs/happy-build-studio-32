@@ -60,6 +60,12 @@ export const media = {
   "hero/05": slot("site/hero/05.jpg", stock.community),
   "hero/06": slot("site/hero/06.jpg", stock.education),
 
+  /**
+   * The News page hero. Fixed rather than following the newest outreach, so it
+   * never repeats the Projects page hero; a copy, like the slideshow above.
+   */
+  "news-hero": slot("site/news-hero.jpg", stock.community),
+
   // News stories.
   news1: slot("news/community-hub.jpg", stock.news1),
   news2: slot("news/digital-divide.jpg", stock.news2),
@@ -70,6 +76,7 @@ export const media = {
   team1: slot("team/01.jpg", stock.portrait),
   team2: slot("team/02.jpg", stock.community),
   team3: slot("team/03.jpg", stock.about),
+  founder: slot("team/founder.jpg", stock.portrait),
 
   // Social sharing card, 1200x630.
   og: slot("site/og.jpg", stock.hero),
@@ -134,13 +141,16 @@ export type ImageRef = MediaKey | (string & {});
 const MEDIA_HOST = (import.meta.env.VITE_MEDIA_HOST ?? "").replace(/\/$/, "");
 
 /**
- * Whether to route images through Cloudflare transformations. Defaults to on in
- * production once a media host exists — `/cdn-cgi/image/` is served by the zone,
- * so it does not resolve on a local dev server. Force it with VITE_IMAGE_TRANSFORM.
+ * Whether to route images through Cloudflare transformations. Only ever in a
+ * production build — `/cdn-cgi/image/` is served by the zone, so it does not
+ * resolve on a local dev server whatever .env says. There it defaults to on once
+ * a media host exists; VITE_IMAGE_TRANSFORM=false turns it off.
  */
-const TRANSFORM = import.meta.env.VITE_IMAGE_TRANSFORM
-  ? import.meta.env.VITE_IMAGE_TRANSFORM !== "false"
-  : Boolean(MEDIA_HOST) && import.meta.env.PROD;
+const TRANSFORM =
+  import.meta.env.PROD &&
+  (import.meta.env.VITE_IMAGE_TRANSFORM
+    ? import.meta.env.VITE_IMAGE_TRANSFORM !== "false"
+    : Boolean(MEDIA_HOST));
 
 /** Resolve a slot to the URL of its original, full-size image. */
 export function mediaSrc(key: MediaKey): string {
@@ -245,7 +255,7 @@ export const videos = {
     poster: "videos/krofrom-christmas-outreach.jpg",
     width: 720,
     height: 1280,
-    title: "Words shared with the Krofrom community on Christmas Day",
+    title: "Words shared with the Krofrom community during the Christmas season",
     duration: "5:57",
   },
   "krofrom-sharing": {
@@ -264,6 +274,54 @@ export const videos = {
     title: "The team arriving in Krofrom",
     duration: "0:09",
   },
+  "valentines-day-celebration": {
+    src: "videos/valentines-day-celebration.mp4",
+    poster: "videos/valentines-day-celebration.jpg",
+    width: 1920,
+    height: 1080,
+    title: "Pupils at Ntonso Basic School celebrating with their sanitary pads",
+    duration: "0:09",
+  },
+  "valentines-day-pupil-speaks": {
+    src: "videos/valentines-day-pupil-speaks.mp4",
+    poster: "videos/valentines-day-pupil-speaks.jpg",
+    width: 1920,
+    height: 1080,
+    title: "A pupil addressing the class during the Valentine's Day visit",
+    duration: "0:12",
+  },
+  "komfo-anokye-ward-staff": {
+    src: "videos/komfo-anokye-ward-staff.mp4",
+    poster: "videos/komfo-anokye-ward-staff.jpg",
+    width: 448,
+    height: 848,
+    title: "The team speaking with ward staff at Komfo Anokye Teaching Hospital",
+    duration: "0:14",
+  },
+  "komfo-anokye-nurse-briefing": {
+    src: "videos/komfo-anokye-nurse-briefing.mp4",
+    poster: "videos/komfo-anokye-nurse-briefing.jpg",
+    width: 448,
+    height: 848,
+    title: "A nurse welcoming the team onto the maternity ward",
+    duration: "0:12",
+  },
+  "komfo-anokye-maternity-ward": {
+    src: "videos/komfo-anokye-maternity-ward.mp4",
+    poster: "videos/komfo-anokye-maternity-ward.jpg",
+    width: 448,
+    height: 848,
+    title: "Walking through the maternity ward to meet the mothers",
+    duration: "0:12",
+  },
+  "komfo-anokye-bedside": {
+    src: "videos/komfo-anokye-bedside.mp4",
+    poster: "videos/komfo-anokye-bedside.jpg",
+    width: 448,
+    height: 848,
+    title: "A volunteer sitting with a new mother at her bedside",
+    duration: "0:14",
+  },
 } satisfies Record<string, Video>;
 
 export type VideoKey = keyof typeof videos;
@@ -276,5 +334,12 @@ export const projectVideos: Partial<Record<string, VideoKey[]>> = {
     "krofrom-christmas-outreach",
     "krofrom-sharing",
     "krofrom-arrival",
+  ],
+  "valentines-day-pad-donation-2023": ["valentines-day-celebration", "valentines-day-pupil-speaks"],
+  "komfo-anokye-maternity-bills-2021": [
+    "komfo-anokye-ward-staff",
+    "komfo-anokye-nurse-briefing",
+    "komfo-anokye-maternity-ward",
+    "komfo-anokye-bedside",
   ],
 };

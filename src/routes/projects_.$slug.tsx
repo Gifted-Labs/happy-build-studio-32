@@ -6,8 +6,10 @@ import { ActionBand, PageShell, siteImages } from "../components/site/page-shell
 import { ResponsiveImage } from "../components/site/responsive-image";
 import { SiteLink } from "../components/site/site-link";
 import { VideoPlayer } from "../components/site/video-player";
+import { SupportProgress } from "../components/site/upcoming-projects";
+import { HelpForm, type HelpMode } from "../components/forms/help-forms";
 import { resolveImage, cfImage, projectVideos, videos } from "../lib/media";
-import { loadProjectPage } from "../lib/content";
+import { isUpcoming, loadProjectPage, type Project } from "../lib/content";
 
 const SITE_URL = (
   import.meta.env.VITE_SITE_URL ?? "https://lifestorycharitablefoundation.com"
@@ -57,6 +59,7 @@ function ProjectDetailPage() {
   const [openStep, setOpenStep] = useState(0);
   const [openFaq, setOpenFaq] = useState(0);
   const [activeImage, setActiveImage] = useState<number | null>(null);
+  const upcoming = isUpcoming(project);
 
   useEffect(() => {
     if (activeImage === null) return;
@@ -141,16 +144,26 @@ function ProjectDetailPage() {
                   <span className="grid h-11 w-11 place-items-center rounded-full bg-brand-mint text-ink-900">
                     <Icon name="support_agent" className="text-[21px]" />
                   </span>
-                  <h2 className="mt-6 font-display text-xl">Support this outreach</h2>
+                  <h2 className="mt-6 font-display text-xl">
+                    {upcoming ? "Support this project" : "Support this outreach"}
+                  </h2>
                   <p className="mt-3 text-sm leading-6 text-white/70">
-                    Ask about sponsoring, volunteering, or supporting a future community visit.
+                    {upcoming
+                      ? "Give money or items, or sign up to volunteer on the day."
+                      : "Ask about sponsoring, volunteering, or supporting a future community visit."}
                   </p>
+                  {upcoming ? (
+                    <div className="mt-5">
+                      <SupportProgress project={project} dark />
+                    </div>
+                  ) : null}
                 </div>
                 <SiteLink
-                  href="/contact"
-                  className="flex items-center justify-between border-t border-white/20 pt-4 text-sm font-semibold text-brand-mint"
+                  href={upcoming ? "#contribute" : "/contact"}
+                  className="mt-5 flex items-center justify-between border-t border-white/20 pt-4 text-sm font-semibold text-brand-mint"
                 >
-                  Contact our team <Icon name="arrow_outward" className="text-[17px]" />
+                  {upcoming ? "Contribute now" : "Contact our team"}{" "}
+                  <Icon name="arrow_outward" className="text-[17px]" />
                 </SiteLink>
               </div>
             </div>
@@ -170,7 +183,7 @@ function ProjectDetailPage() {
 
             <div className="mt-6 grid overflow-hidden rounded-lg bg-navy-900 text-white sm:grid-cols-2 xl:grid-cols-4">
               {[
-                ["calendar_month", "Outreach date", project.date],
+                ["calendar_month", upcoming ? "Planned date" : "Outreach date", project.date],
                 ["location_on", "Location", project.location],
                 ["category", "Program area", project.category],
                 ["task_alt", "Project status", project.status],
@@ -198,112 +211,123 @@ function ProjectDetailPage() {
               </div>
             </div>
 
-            <section aria-labelledby="project-results" className="border-y border-border py-14">
-              <SectionLabel>OUTREACH RESULTS</SectionLabel>
-              <h2 id="project-results" className="font-display text-h1 text-navy-900">
-                Measurable results from the day
-              </h2>
-              <div className="mt-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                {project.metrics.map((metric) => (
-                  <article key={metric.label} className="rounded-lg bg-white p-5 shadow-sm">
-                    <span className="grid h-10 w-10 place-items-center rounded-full bg-primary text-white">
-                      <Icon name={metric.icon} filled className="text-[19px]" />
-                    </span>
-                    <strong className="mt-6 block font-display text-3xl text-navy-900">
-                      {metric.value}
-                    </strong>
-                    <div className="my-3 h-px bg-border" />
-                    <span className="text-sm font-semibold text-on-surface-variant">
-                      {metric.label}
-                    </span>
-                  </article>
-                ))}
-              </div>
-            </section>
+            {upcoming ? <Contribute project={project} /> : null}
 
-            <section className="grid items-center gap-12 py-16 lg:grid-cols-[1fr_0.78fr]">
-              <div>
-                <SectionLabel>WHAT TO EXPECT</SectionLabel>
-                <h2 className="font-display text-h1 text-navy-900">
-                  Practical support designed around the community
+            {project.metrics.length > 0 ? (
+              <section aria-labelledby="project-results" className="border-y border-border py-14">
+                <SectionLabel>OUTREACH RESULTS</SectionLabel>
+                <h2 id="project-results" className="font-display text-h1 text-navy-900">
+                  Measurable results from the day
                 </h2>
-                <p className="mt-5 text-body text-on-surface-variant">
-                  Every outreach combines focused delivery with participation, learning, and clear
-                  follow-up responsibilities.
-                </p>
-                <div className="mt-8 space-y-6">
-                  {project.expectations.map((item) => (
-                    <div key={item.title} className="flex gap-4">
-                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary text-white">
-                        <Icon name={item.icon} className="text-[20px]" />
+                <div className="mt-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                  {project.metrics.map((metric) => (
+                    <article key={metric.label} className="rounded-lg bg-white p-5 shadow-sm">
+                      <span className="grid h-10 w-10 place-items-center rounded-full bg-primary text-white">
+                        <Icon name={metric.icon} filled className="text-[19px]" />
                       </span>
-                      <div>
-                        <h3 className="font-display text-lg text-navy-900">{item.title}</h3>
-                        <p className="mt-2 text-sm leading-6 text-on-surface-variant">
-                          {item.body}
-                        </p>
-                      </div>
-                    </div>
+                      <strong className="mt-6 block font-display text-3xl text-navy-900">
+                        {metric.value}
+                      </strong>
+                      <div className="my-3 h-px bg-border" />
+                      <span className="text-sm font-semibold text-on-surface-variant">
+                        {metric.label}
+                      </span>
+                    </article>
                   ))}
                 </div>
-              </div>
-              <ResponsiveImage
-                src={project.secondaryImage}
-                alt={`${project.title} community activity`}
-                width={800}
-                height={1000}
-                sizes="(min-width: 1024px) 35vw, 100vw"
-                fit="cover"
-                className="aspect-[4/5] w-full rounded-lg object-cover"
-              />
-            </section>
+              </section>
+            ) : null}
 
-            <section className="border-t border-border py-16">
-              <SectionLabel>OUR PROCESS</SectionLabel>
-              <h2 className="font-display text-h1 text-navy-900">How the outreach was delivered</h2>
-              <p className="mt-5 max-w-3xl text-body text-on-surface-variant">
-                Each stage connects community input, responsible delivery, and documented learning.
-              </p>
-              <div className="mt-8 divide-y divide-border">
-                {project.steps.map((step, index) => {
-                  const isOpen = openStep === index;
-                  return (
-                    <div key={step.title}>
-                      <button
-                        type="button"
-                        aria-expanded={isOpen}
-                        aria-controls={`step-${index}-detail`}
-                        onClick={() => setOpenStep(isOpen ? -1 : index)}
-                        className="flex min-h-20 w-full items-center justify-between gap-5 py-5 text-left"
-                      >
-                        <span>
-                          <span className="block text-xs font-semibold text-primary">
-                            {String(index + 1).padStart(2, "0")}.
-                          </span>
-                          <span className="mt-1 block font-display text-lg text-navy-900">
-                            {step.title}
-                          </span>
-                          <span className="mt-2 block text-sm text-on-surface-variant">
-                            {step.body}
-                          </span>
+            {project.expectations.length > 0 ? (
+              <section className="grid items-center gap-12 py-16 lg:grid-cols-[1fr_0.78fr]">
+                <div>
+                  <SectionLabel>WHAT TO EXPECT</SectionLabel>
+                  <h2 className="font-display text-h1 text-navy-900">
+                    Practical support designed around the community
+                  </h2>
+                  <p className="mt-5 text-body text-on-surface-variant">
+                    Every outreach combines focused delivery with participation, learning, and clear
+                    follow-up responsibilities.
+                  </p>
+                  <div className="mt-8 space-y-6">
+                    {project.expectations.map((item) => (
+                      <div key={item.title} className="flex gap-4">
+                        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary text-white">
+                          <Icon name={item.icon} className="text-[20px]" />
                         </span>
-                        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary text-white">
-                          <Icon name={isOpen ? "remove" : "add"} className="text-[18px]" />
-                        </span>
-                      </button>
-                      {isOpen ? (
-                        <p
-                          id={`step-${index}-detail`}
-                          className="pb-6 pr-12 text-sm leading-6 text-on-surface-variant"
+                        <div>
+                          <h3 className="font-display text-lg text-navy-900">{item.title}</h3>
+                          <p className="mt-2 text-sm leading-6 text-on-surface-variant">
+                            {item.body}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <ResponsiveImage
+                  src={project.secondaryImage}
+                  alt={`${project.title} community activity`}
+                  width={800}
+                  height={1000}
+                  sizes="(min-width: 1024px) 35vw, 100vw"
+                  fit="cover"
+                  className="aspect-[4/5] w-full rounded-lg object-cover"
+                />
+              </section>
+            ) : null}
+
+            {project.steps.length > 0 ? (
+              <section className="border-t border-border py-16">
+                <SectionLabel>OUR PROCESS</SectionLabel>
+                <h2 className="font-display text-h1 text-navy-900">
+                  How the outreach was delivered
+                </h2>
+                <p className="mt-5 max-w-3xl text-body text-on-surface-variant">
+                  Each stage connects community input, responsible delivery, and documented
+                  learning.
+                </p>
+                <div className="mt-8 divide-y divide-border">
+                  {project.steps.map((step, index) => {
+                    const isOpen = openStep === index;
+                    return (
+                      <div key={step.title}>
+                        <button
+                          type="button"
+                          aria-expanded={isOpen}
+                          aria-controls={`step-${index}-detail`}
+                          onClick={() => setOpenStep(isOpen ? -1 : index)}
+                          className="flex min-h-20 w-full items-center justify-between gap-5 py-5 text-left"
                         >
-                          {step.detail}
-                        </p>
-                      ) : null}
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
+                          <span>
+                            <span className="block text-xs font-semibold text-primary">
+                              {String(index + 1).padStart(2, "0")}.
+                            </span>
+                            <span className="mt-1 block font-display text-lg text-navy-900">
+                              {step.title}
+                            </span>
+                            <span className="mt-2 block text-sm text-on-surface-variant">
+                              {step.body}
+                            </span>
+                          </span>
+                          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary text-white">
+                            <Icon name={isOpen ? "remove" : "add"} className="text-[18px]" />
+                          </span>
+                        </button>
+                        {isOpen ? (
+                          <p
+                            id={`step-${index}-detail`}
+                            className="pb-6 pr-12 text-sm leading-6 text-on-surface-variant"
+                          >
+                            {step.detail}
+                          </p>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            ) : null}
 
             {films.length > 0 ? (
               <section aria-labelledby="project-videos" className="border-t border-border py-16">
@@ -333,86 +357,92 @@ function ProjectDetailPage() {
               </section>
             ) : null}
 
-            <section className="border-t border-border py-16">
-              <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-                <div>
-                  <SectionLabel>PROJECT GALLERY</SectionLabel>
-                  <h2 className="font-display text-h1 text-navy-900">Moments from the outreach</h2>
+            {project.gallery.length > 0 ? (
+              <section className="border-t border-border py-16">
+                <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+                  <div>
+                    <SectionLabel>PROJECT GALLERY</SectionLabel>
+                    <h2 className="font-display text-h1 text-navy-900">
+                      Moments from the outreach
+                    </h2>
+                  </div>
+                  <p className="max-w-md text-sm leading-6 text-on-surface-variant">
+                    Select any image to view it at full size and move through the complete project
+                    gallery.
+                  </p>
                 </div>
-                <p className="max-w-md text-sm leading-6 text-on-surface-variant">
-                  Select any image to view it at full size and move through the complete project
-                  gallery.
-                </p>
-              </div>
-              <div className="mt-10 grid gap-4 md:auto-rows-[220px] md:grid-cols-3">
-                {project.gallery.map((image, index) => (
-                  <article
-                    key={`${image.src}-${index}`}
-                    className={`overflow-hidden rounded-lg ${index === 0 ? "md:col-span-2 md:row-span-2" : ""}`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setActiveImage(index)}
-                      aria-label={`Open gallery image ${index + 1}: ${image.alt}`}
-                      className="group relative h-full min-h-[240px] w-full overflow-hidden text-left md:min-h-0"
+                <div className="mt-10 grid gap-4 md:auto-rows-[220px] md:grid-cols-3">
+                  {project.gallery.map((image, index) => (
+                    <article
+                      key={`${image.src}-${index}`}
+                      className={`overflow-hidden rounded-lg ${index === 0 ? "md:col-span-2 md:row-span-2" : ""}`}
                     >
-                      <ResponsiveImage
-                        src={image.src}
-                        alt={image.alt}
-                        width={800}
-                        height={800}
-                        sizes="(min-width: 768px) 33vw, 100vw"
-                        fit="cover"
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                      <span className="absolute inset-0 bg-navy-900/0 transition-colors group-hover:bg-navy-900/25" />
-                      <span className="absolute bottom-4 right-4 grid h-10 w-10 place-items-center rounded-full bg-white text-navy-900 opacity-0 shadow-lg transition-opacity group-hover:opacity-100">
-                        <Icon name="zoom_in" className="text-[20px]" />
-                      </span>
-                    </button>
-                  </article>
-                ))}
-              </div>
-            </section>
-
-            <section className="border-t border-border py-16">
-              <SectionLabel>PROJECT QUESTIONS</SectionLabel>
-              <h2 className="font-display text-h1 text-navy-900">Frequently asked questions</h2>
-              <div className="mt-8 space-y-3">
-                {project.faqs.map(([question, answer], index) => {
-                  const isOpen = openFaq === index;
-                  return (
-                    <div key={question} className="overflow-hidden rounded-lg bg-white shadow-sm">
                       <button
                         type="button"
-                        aria-expanded={isOpen}
-                        aria-controls={`project-faq-${index}`}
-                        onClick={() => setOpenFaq(isOpen ? -1 : index)}
-                        className="flex min-h-16 w-full items-center justify-between gap-4 px-5 text-left font-semibold text-navy-900"
+                        onClick={() => setActiveImage(index)}
+                        aria-label={`Open gallery image ${index + 1}: ${image.alt}`}
+                        className="group relative h-full min-h-[240px] w-full overflow-hidden text-left md:min-h-0"
                       >
-                        <span>
-                          {index + 1}. {question}
-                        </span>
-                        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary text-white">
-                          <Icon name={isOpen ? "remove" : "add"} className="text-[18px]" />
+                        <ResponsiveImage
+                          src={image.src}
+                          alt={image.alt}
+                          width={800}
+                          height={800}
+                          sizes="(min-width: 768px) 33vw, 100vw"
+                          fit="cover"
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                        <span className="absolute inset-0 bg-navy-900/0 transition-colors group-hover:bg-navy-900/25" />
+                        <span className="absolute bottom-4 right-4 grid h-10 w-10 place-items-center rounded-full bg-white text-navy-900 opacity-0 shadow-lg transition-opacity group-hover:opacity-100">
+                          <Icon name="zoom_in" className="text-[20px]" />
                         </span>
                       </button>
-                      {isOpen ? (
-                        <p
-                          id={`project-faq-${index}`}
-                          className="border-t border-border px-5 py-5 text-sm leading-6 text-on-surface-variant"
+                    </article>
+                  ))}
+                </div>
+              </section>
+            ) : null}
+
+            {project.faqs.length > 0 ? (
+              <section className="border-t border-border py-16">
+                <SectionLabel>PROJECT QUESTIONS</SectionLabel>
+                <h2 className="font-display text-h1 text-navy-900">Frequently asked questions</h2>
+                <div className="mt-8 space-y-3">
+                  {project.faqs.map(([question, answer], index) => {
+                    const isOpen = openFaq === index;
+                    return (
+                      <div key={question} className="overflow-hidden rounded-lg bg-white shadow-sm">
+                        <button
+                          type="button"
+                          aria-expanded={isOpen}
+                          aria-controls={`project-faq-${index}`}
+                          onClick={() => setOpenFaq(isOpen ? -1 : index)}
+                          className="flex min-h-16 w-full items-center justify-between gap-4 px-5 text-left font-semibold text-navy-900"
                         >
-                          {answer}
-                        </p>
-                      ) : null}
-                    </div>
-                  );
-                })}
-              </div>
-              <div className="mt-8">
-                <ActionLink href="/faq">View General FAQs</ActionLink>
-              </div>
-            </section>
+                          <span>
+                            {index + 1}. {question}
+                          </span>
+                          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary text-white">
+                            <Icon name={isOpen ? "remove" : "add"} className="text-[18px]" />
+                          </span>
+                        </button>
+                        {isOpen ? (
+                          <p
+                            id={`project-faq-${index}`}
+                            className="border-t border-border px-5 py-5 text-sm leading-6 text-on-surface-variant"
+                          >
+                            {answer}
+                          </p>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="mt-8">
+                  <ActionLink href="/faq">View General FAQs</ActionLink>
+                </div>
+              </section>
+            ) : null}
           </div>
         </div>
       </section>
@@ -420,8 +450,8 @@ function ProjectDetailPage() {
       <ActionBand
         title="Help make the next outreach possible"
         body="Your contribution can support materials, transport, local coordination, volunteers, and responsible follow-up."
-        actionLabel="Support Our Projects"
-        actionHref="/donate"
+        actionLabel={upcoming ? "Support This Project" : "Support Our Projects"}
+        actionHref={upcoming ? "#contribute" : "/donate"}
       />
 
       {activeImage !== null ? (
@@ -481,5 +511,89 @@ function ProjectDetailPage() {
         </div>
       ) : null}
     </PageShell>
+  );
+}
+
+const CONTRIBUTE_TABS: Array<{ mode: HelpMode; icon: string; label: string }> = [
+  { mode: "donate", icon: "redeem", label: "Donate money or items" },
+  { mode: "volunteer", icon: "volunteer_activism", label: "Volunteer" },
+];
+
+/**
+ * An upcoming project's appeal: how far it has got, what it still needs, and the
+ * forms to give or sign up. Everything sent from here is filed against the
+ * project, so the team sees which appeal it answered.
+ */
+function Contribute({ project }: { project: Project }) {
+  const [mode, setMode] = useState<HelpMode>("donate");
+  const hasTargets = Boolean(project.goalAmount || project.volunteersNeeded);
+
+  return (
+    <section
+      id="contribute"
+      aria-labelledby="contribute-heading"
+      className="scroll-mt-24 border-t border-border py-14"
+    >
+      <SectionLabel>SUPPORT THIS PROJECT</SectionLabel>
+      <h2 id="contribute-heading" className="font-display text-h1 text-navy-900">
+        Help us make it happen
+      </h2>
+
+      {hasTargets || project.needs.length > 0 ? (
+        <div className="mt-8 grid gap-6 md:grid-cols-2">
+          {hasTargets ? (
+            <div className="rounded-lg bg-white p-6 shadow-sm">
+              <SupportProgress project={project} />
+            </div>
+          ) : null}
+          {project.needs.length > 0 ? (
+            <div className="rounded-lg bg-white p-6 shadow-sm">
+              <h3 className="font-display text-lg text-navy-900">Items we need</h3>
+              <ul className="mt-4 space-y-2">
+                {project.needs.map((item) => (
+                  <li key={item} className="flex gap-2 text-sm text-on-surface-variant">
+                    <Icon name="check_circle" className="text-[18px] text-primary" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      <div
+        role="group"
+        aria-label="How would you like to help?"
+        className="mt-8 flex flex-wrap gap-3"
+      >
+        {CONTRIBUTE_TABS.map((tab) => {
+          const active = tab.mode === mode;
+          return (
+            <button
+              key={tab.mode}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setMode(tab.mode)}
+              className={`inline-flex min-h-11 items-center gap-2 rounded-md px-5 py-3 text-sm font-semibold transition-colors ${
+                active
+                  ? "bg-navy-900 text-white"
+                  : "bg-white text-navy-900 shadow-sm hover:text-primary"
+              }`}
+            >
+              <Icon name={tab.icon} className="text-[18px]" />
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <HelpForm
+        key={mode}
+        mode={mode}
+        project={{ slug: project.slug, title: project.shortTitle }}
+        className="mt-6"
+      />
+    </section>
   );
 }

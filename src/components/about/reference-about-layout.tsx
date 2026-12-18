@@ -6,22 +6,10 @@ import { ResponsiveImage } from "../site/responsive-image";
 import { SiteLink } from "../site/site-link";
 import type { MediaKey } from "../../lib/media";
 
-const team: Array<{ name: string; role: string; image: MediaKey }> = [
-  {
-    name: "Daniel Kwarteng",
-    role: "Volunteer Coordinator",
-    image: "team1",
-  },
-  {
-    name: "Ama Owusu",
-    role: "Programs and Operations",
-    image: "team2",
-  },
-  {
-    name: "Efua Mensah",
-    role: "Community Outreach Manager",
-    image: "team3",
-  },
+const team: Array<{ name: string; image: MediaKey }> = [
+  { name: "Daakye Bright", image: "team1" },
+  { name: "Afriyie Ransford", image: "team2" },
+  { name: "Divine Aboagye", image: "founder" },
 ];
 
 function AboutHero() {
@@ -88,42 +76,42 @@ function FoundationStory() {
         <div>
           <SectionLabel>ABOUT US</SectionLabel>
           <h2 className="max-w-xl font-display text-h1 text-navy-900">
-            Helping people write a new life story
+            Transforming Lives. Restoring Hope. Creating a Better Tomorrow.
           </h2>
-          <p className="mt-5 max-w-xl text-body text-on-surface-variant">
-            Life Story Foundation was established in 2019 under the visionary leadership of Mr.
-            Aboagye Divine, founder and CEO of Life Story Group, Ghana. With a deep commitment to
-            enhancing the lives of individuals in need and orphans, he began this charitable
-            organization to provide vital resources, education, and steadfast support to vulnerable
-            populations.
-          </p>
-          <div className="mt-8 overflow-hidden rounded-lg bg-white px-6 shadow-sm">
-            {[
-              [
-                "diversity_3",
-                "Serving people in need and orphans",
-                "We work with vulnerable populations, helping them recognise their own potential and navigate their paths to success.",
-              ],
-              [
-                "trending_up",
-                "Immediate needs and lasting resilience",
-                "Our programs are designed not only to meet immediate needs but to foster long-term self-sufficiency and resilience.",
-              ],
-            ].map(([icon, title, body], index) => (
-              <div
-                key={title}
-                className={`flex gap-4 py-6 ${index ? "border-t border-border" : ""}`}
-              >
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary text-white">
-                  <Icon name={icon} className="text-[20px]" />
-                </span>
-                <div>
-                  <h3 className="font-display text-lg text-navy-900">{title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-on-surface-variant">{body}</p>
-                </div>
-              </div>
-            ))}
+          <div className="mt-5 max-w-xl space-y-4 text-body text-on-surface-variant">
+            <p>
+              Life Story Charitable Foundation is a charitable organisation established in 2019 by
+              Mr. Aboagye Divine, a Ghanaian entrepreneur from Kumasi, Ghana, and the founder of
+              Life Story Business Group.
+            </p>
+            <p>
+              Founded on the belief that every human life has value, every person deserves dignity,
+              and every individual has a story worth making better, the Foundation was born out of a
+              deep commitment to compassion, humanity, service, and community development.
+            </p>
+            <p>
+              We recognise that behind every struggling family, every child in need, every
+              vulnerable mother, and every individual facing social challenges is a human story
+              deserving of attention, kindness, and support. It is this understanding that inspires
+              our work and strengthens our determination to reach people whose circumstances often
+              make them overlooked or forgotten.
+            </p>
+            <p>
+              At Life Story Charitable Foundation, our mission extends beyond charitable donations.
+              We are passionate about creating meaningful change, empowering vulnerable individuals,
+              supporting disadvantaged communities, and providing opportunities that can transform
+              lives and inspire hope for a better future.
+            </p>
+            <p>
+              Through community outreach programmes, educational support, healthcare assistance,
+              youth empowerment, humanitarian interventions, and social welfare initiatives, we
+              strive to make a lasting difference in the lives of individuals and families across
+              Ghana and beyond.
+            </p>
           </div>
+          <p className="mt-8 max-w-xl border-l-4 border-brand-mint pl-5 font-display text-xl italic leading-8 text-navy-900">
+            Give Today, Make A Better Tomorrow!
+          </p>
           <div className="mt-8 flex flex-wrap items-center gap-6">
             <ActionLink href="/contact">Connect With Us</ActionLink>
             <div className="flex items-center gap-3">
@@ -140,6 +128,69 @@ function FoundationStory() {
                 <div className="text-sm text-on-surface-variant">Community-led foundation</div>
               </div>
             </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function FounderSection() {
+  return (
+    <section id="founder" className="scroll-mt-24 bg-white py-24 md:py-32">
+      <div className="mx-auto grid max-w-max-width items-center gap-16 px-6 lg:grid-cols-[5fr_7fr]">
+        <figure className="relative mx-auto w-full max-w-[440px]">
+          <div className="absolute -bottom-4 -left-4 h-[70%] w-[70%] rounded-lg bg-brand-mint/30" />
+          <ResponsiveImage
+            src="founder"
+            alt="Mr. Aboagye Divine, founder of Life Story Charitable Foundation"
+            width={645}
+            height={860}
+            sizes="(min-width: 1024px) 440px, 92vw"
+            fit="cover"
+            className="relative aspect-[3/4] w-full rounded-lg object-cover shadow-xl"
+          />
+          <figcaption className="absolute -right-2 bottom-8 rounded-lg bg-navy-900 px-5 py-4 text-white shadow-xl sm:-right-6">
+            <span className="block font-display text-lg">Mr. Aboagye Divine</span>
+            <span className="text-sm text-white/70">Founder</span>
+          </figcaption>
+        </figure>
+        <div>
+          <SectionLabel>MEET OUR FOUNDER</SectionLabel>
+          <h2 className="max-w-xl font-display text-h1 text-navy-900">
+            A Visionary Leader with a Heart for Humanity
+          </h2>
+          <div className="mt-5 space-y-4 text-body text-on-surface-variant">
+            <p>
+              Mr. Aboagye Divine, from Kumasi in the Ashanti Region of Ghana, is a businessman and
+              entrepreneur whose vision extends beyond commercial success to include humanitarian
+              service, community development and making a positive difference in society.
+            </p>
+            <p>
+              As Chief Executive Officer of Life Story Company Limited and Founder of Life Story
+              Charitable Foundation, he connects business leadership with social responsibility. His
+              vision rests on the belief that success becomes more valuable when it creates
+              opportunities, transforms lives and gives hope to people who need support.
+            </p>
+            <p>
+              Through his business leadership and charitable vision, he seeks to encourage a culture
+              of compassion, generosity, empowerment and responsibility towards humanity.
+            </p>
+          </div>
+          <blockquote className="mt-8 rounded-lg border-l-4 border-brand-mint bg-surface-page p-6">
+            <Icon name="format_quote" filled className="text-[28px] text-primary" />
+            <p className="mt-2 font-display text-lg leading-8 text-navy-900">
+              A successful life is not defined only by what we achieve for ourselves, but by what we
+              contribute to the lives of others. Every life has a story, every person deserves hope,
+              and every act of kindness has the power to create a better tomorrow.
+            </p>
+            <cite className="mt-4 block text-sm font-semibold not-italic text-on-surface-variant">
+              Mr. Aboagye Divine
+            </cite>
+          </blockquote>
+          <div className="mt-8 flex flex-wrap items-center gap-6">
+            <ActionLink href="/donate">Give Today</ActionLink>
+            <span className="font-semibold text-primary">#GiveTodayMakeABetterTomorrow</span>
           </div>
         </div>
       </div>
@@ -470,7 +521,7 @@ function TeamSection() {
       <div className="mx-auto max-w-max-width px-6">
         <div className="grid gap-10 lg:grid-cols-2">
           <div>
-            <SectionLabel>MEET OUR VOLUNTEERS</SectionLabel>
+            <SectionLabel>MEET OUR TEAM</SectionLabel>
             <h2 className="max-w-xl font-display text-h1 text-navy-900">
               Working together to build a better future
             </h2>
@@ -503,7 +554,6 @@ function TeamSection() {
               <div className="absolute inset-0 bg-gradient-to-t from-navy-900 via-transparent to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-6 text-white">
                 <h3 className="font-display text-xl">{member.name}</h3>
-                <p className="mt-2 text-sm text-white/75">{member.role}</p>
               </div>
             </article>
           ))}
@@ -645,6 +695,7 @@ export function ReferenceAboutPage() {
       <main>
         <AboutHero />
         <FoundationStory />
+        <FounderSection />
         <PurposeCards />
         <ImpactSection />
         <ImpactHighlights />
